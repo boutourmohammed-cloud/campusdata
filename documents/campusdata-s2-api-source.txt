@@ -1,0 +1,20 @@
+Source: https://mtbinds.github.io/AIVANCITY-PROJECT/projet/seances/02-developpement/
+Retrieved 2026-11-26.
+main.py reproduces the code supplied in section 2.5.
+schemas.py starts from section 3.1. All response datetime fields require an
+explicit timezone and normalize aware values to UTC using a shared annotated type.
+routes.py starts from section 3.3, with two minimal contract corrections:
+- require ISO 8601 text with a timezone for statistics filters (numeric Unix
+  timestamps are rejected), and normalize the filters to UTC;
+- compare the parsed, case-normalized media type exactly with text/csv.
+services.py starts from section 3.2. Its three TODO functions (list_ingestions,
+retry_ingestion, dataset_stats) are completed using the corresponding supplied
+solutions in sections 5.1, 5.2 and 5.3. Duplicate-name handling is also narrowed:
+every IntegrityError rolls back, but only SQLSTATE 23505 on datasets_name_key
+becomes the documented duplicate-name 409; other integrity errors are re-raised.
+Contract: https://mtbinds.github.io/AIVANCITY-PROJECT/projet/conception/conception-detaillee/
+No other source-code modifications.
+Only these four API files are included. Database models and initialization are prerequisites.
+Worker/CSV ingestion, Kafka and the frontend are separate checkpoints.
+
+Packaging, installer, focused verification tests and contract corrections were prepared with ChatGPT assistance. Preserve the course attribution and review the supplied code before submission.
