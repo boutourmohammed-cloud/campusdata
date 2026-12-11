@@ -1,0 +1,99 @@
+CampusData - Session 2: initial database checkpoint
+Prepared 26 November 2026 for the existing Windows PowerShell 5.1 setup.
+
+SOURCE AND SCOPE
+The three Python files reproduce the course-supplied code in Session 2,
+sections 2.1, 2.2 and 2.3:
+https://mtbinds.github.io/AIVANCITY-PROJECT/projet/seances/02-developpement/#tache-2
+Keep this attribution with the files. These are the course's supplied files,
+not a claim that the whole application or graded work is completed.
+
+FILES
+api/app/database.py - engine, declarative base, per-request sessions.
+api/app/models.py - Dataset, Ingestion, Measurement and database constraints.
+api/app/init_db.py - explicit, repeatable creation of missing tables.
+
+The package covers the initial table setup and verification in sections 2.1-2.4.
+The current main.py remains in place. The later replacement main.py imports
+app.routes, which must be created before that replacement is installed.
+No routes, ingestion worker, UI, tests or deployment are included here.
+
+BEFORE RUNNING
+Keep Docker Desktop and the first PowerShell window running Uvicorn open.
+Use the second PowerShell window for the commands below.
+The existing project is C:\Users\User\Downloads\campusdata-starter.
+Its .venv and .env already exist, and PostgreSQL is exposed at 127.0.0.1:5432.
+The script reads POSTGRES_PASSWORD privately from that existing .env file.
+
+STEP 1 - DOWNLOAD
+Save CampusData_S2_Tables.zip in your normal Downloads folder.
+Keep the exact filename so the extraction command can locate it.
+
+STEP 2 - EXTRACT
+Paste these commands in the SECOND PowerShell window:
+
+Set-Location "C:\Users\User\Downloads\campusdata-starter"
+Expand-Archive -LiteralPath "$env:USERPROFILE\Downloads\CampusData_S2_Tables.zip" -DestinationPath "."
+
+If extraction reports that a file already exists, stop and send that error.
+Do not add -Force: existing work should be reviewed before replacing it.
+
+STEP 3 - CREATE AND VERIFY THE TABLES
+Copy the following entire block into the same PowerShell window:
+
+& {
+    $ErrorActionPreference = "Stop"
+    Set-Location "C:\Users\User\Downloads\campusdata-starter"
+
+    $campusPasswordLine = Get-Content ".env" |
+        Where-Object { $_ -match '^\s*POSTGRES_PASSWORD\s*=' } |
+        Select-Object -First 1
+    if (-not $campusPasswordLine) {
+        throw "POSTGRES_PASSWORD was not found in .env."
+    }
+    $campusDbPassword = ($campusPasswordLine -split '=', 2)[1].Trim().Trim('"').Trim("'")
+    $env:DATABASE_URL = "postgresql+psycopg://campus:$([uri]::EscapeDataString($campusDbPassword))@127.0.0.1:5432/campus"
+
+    Push-Location ".\api"
+    try {
+        & "..\.venv\Scripts\python.exe" -m app.init_db
+        if ($LASTEXITCODE -ne 0) { throw "First initialization failed. Send the error above." }
+        & "..\.venv\Scripts\python.exe" -m app.init_db
+        if ($LASTEXITCODE -ne 0) { throw "Second initialization failed. Send the error above." }
+    }
+    finally {
+        Pop-Location
+    }
+
+    docker compose -f compose.dev.yaml exec -T db psql -U campus -d campus -P pager=off -c "\dt"
+    if ($LASTEXITCODE -ne 0) { throw "Table listing failed. Send the error above." }
+    docker compose -f compose.dev.yaml exec -T db psql -U campus -d campus -P pager=off -c "\d measurements"
+    if ($LASTEXITCODE -ne 0) { throw "Constraint inspection failed. Send the error above." }
+}
+
+EXPECTED RESULT - READ THIS; IT IS NOT A COMMAND
+The line "Tables prêtes : datasets, ingestions, measurements" should appear twice.
+The PostgreSQL table list should show datasets, ingestions and measurements.
+The measurements details should show:
+- uniqueness of dataset_id, room and measured_at (uq_measurement);
+- ck_co2, ck_temperature and ck_humidity check constraints;
+- foreign keys to datasets and ingestions with ON DELETE CASCADE.
+Send the command output or a screenshot so these results can be verified.
+
+WHAT THE INITIALIZER DOES
+Base.metadata.create_all creates tables that do not already exist.
+Running it twice checks that this initialization can be repeated.
+It does not migrate an already-existing incompatible schema. If the displayed
+constraints differ, investigate before marking this checkpoint as passed.
+
+VERIFICATION PERFORMED WHILE PREPARING THIS PACKAGE
+All three source files were extracted from the saved course HTML and compiled
+with Python compile(). Compilation succeeded. No database connection or table
+creation was performed on Mohammed's computer while preparing this package.
+The PowerShell commands and the resulting table inspection still need to run
+on that computer. No test pass or grade is claimed by this package.
+
+NEXT CHECKPOINT
+Use the common HTTP/data contract to implement schemas, services and routes,
+then integrate the supplied main.py and extend readiness to check all tables.
+Continue the remaining ingestion, interface, business tests and course tasks.

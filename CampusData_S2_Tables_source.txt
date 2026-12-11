@@ -1,0 +1,6 @@
+Source: https://mtbinds.github.io/AIVANCITY-PROJECT/projet/seances/02-developpement/
+Sections: 2.1 database.py; 2.2 models.py; 2.3 init_db.py.
+These three files reproduce the complete code supplied by the CampusData course.
+Extracted from the course page on 2026-11-26. The code has not been adapted.
+Python syntax checked without importing the modules or connecting to a database.
+This package does not create tables until app.init_db is run with the intended DATABASE_URL.
