@@ -2,7 +2,7 @@
 
 **Responsable du dépôt :** Mohammed Boutour.  
 **Dépôt :** [boutourmohammed-cloud/campusdata](https://github.com/boutourmohammed-cloud/campusdata).  
-**Périmètre de la remise confirmé :** séances 1 et 2, parcours CSV du starter reçu.
+**Périmètre de la remise confirmé :** séances 1 et 2, parcours CSV et flux Kafka.
 
 Ce journal est reconstitué à partir des sorties de terminal communiquées, des deux preuves JSON reçues et des fichiers présents dans l'archive du projet. Il ne revendique ni dates de travail supplémentaires, ni commits antérieurs non disponibles, ni alternance ou revue de binôme non documentée.
 
@@ -22,6 +22,11 @@ Ce journal est reconstitué à partir des sorties de terminal communiquées, des
 | 11 décembre 2026 | Revue des vrais fichiers | L'archive reçue contient l'API et le worker, les deux preuves JSON, une interface encore à réaliser, deux tests de santé seulement et des documents de consigne. | Compléter l'interface, intégrer les tests métier et remplacer les documents de consigne avant publication. |
 | 11 décembre 2026 | Préparation de la version révisée | Interface, tests et procédures sont regroupés dans la version révisée. | Les résultats exécutés pendant la revue figurent dans [la recette](recette.md), distincts des observations Windows. |
 | 11 décembre 2026 | Vérification de l’interface révisée | 17 cas réussis avec Chromium, API et worker réels, PostgreSQL isolé ; aucune exception JavaScript non interceptée. | [Rapport interface](preuves-s2/validation-interface.json) et deux captures dans l’architecture. Le serveur statique conserve la même origine ; Nginx et Windows ne sont pas testés ici. Pannes réseau et horloge accélérée sont signalées comme simulations. |
+| 11 décembre 2026 | Relecture des exigences S1–S2 actuelles | Le support consulté comporte US01–US11, quatre décisions et F32–F34 pour Kafka ; le projet reçu ne contient pas encore ce flux. | Compléter ce périmètre et corriger la documentation qui limitait trop la séance 2 au CSV. La différence ne suffit pas à dater une évolution du support. |
+| 11 décembre 2026 | Complément de conception | Responsabilité individuelle, critères Étant donné/Quand/Alors, deux écrans annotés et douze états de listes explicités. | [Architecture](architecture.md) et [maquettes](maquettes-s1.md), formalisées après implémentation. Aucune revue humaine de binôme n'est inventée. |
+| 11 décembre 2026 | Implémentation Kafka | Consommateur transactionnel, simulateur fini, service local et dépendances ajoutés ; interface adaptée au rapport cumulatif. | Réutilisation des règles CSV ; écriture SQL avant validation d'offset ; unicité SQL pour les relectures. Attribution dans [SOURCES.md](SOURCES.md). |
+| 11 décembre 2026 | Installation et tests finaux | Installation neuve depuis le verrou avec vérification des empreintes, puis **126 tests réussis** sur PostgreSQL 17.12 ; Ruff réussit. | [Rapport backend](preuves-s2/validation-linux.json). Les 36 nouveaux cas Kafka incluent validation, concurrence, annulation SQL, ordre de confirmation et arrêts propres. |
+| 11 décembre 2026 | Recette Kafka réelle | Apache Kafka 4.1.0 natif, Java 21 et PostgreSQL 17.12 : **30/24/3/3**, rapport visible dans le navigateur ; coupure SQL et relecture vérifiées. | [Rapport du flux](preuves-s2/validation-kafka.json), logs et capture. Reprise après coupure sans perte, relecture sans double mesure ; aucune exécution Docker Desktop ou Windows revendiquée. |
 
 ## Incident : expiration d'une requête pendant la recette
 
@@ -42,6 +47,7 @@ Ce journal est reconstitué à partir des sorties de terminal communiquées, des
 | Modèles et initialisation | Exemples et contrat du cours ; accompagnement ChatGPT. | Tables créées, contraintes inspectées sur le poste. | Pas de migration automatique d'un schéma déjà incompatible. |
 | API métier | Code pédagogique complété et adapté avec ChatGPT. | Validation des dates avec fuseau, type MIME exact, erreurs et transactions ; preuve de création et de dépôt. | Les validations complètes sont détaillées dans les tests, pas déduites d'une seule capture Swagger. |
 | Lecture CSV et worker | Code pédagogique, solutions du cours et adaptations avec ChatGPT. | Traitement par lots, idempotence SQL, numéros physiques de lignes ; fichiers de référence et de qualité traités sur Windows. | Reprise automatique d'un dépôt `running` après arrêt brutal non implémentée. |
+| Kafka et simulateur | Consommateur du cours, générateur du kit et adaptations avec ChatGPT. | Validation commune CSV/JSON, traitement au moins une fois, confirmation après commit SQL, tests isolés et recette du broker décrite séparément. | Les compteurs du rapport portent sur les messages reçus ; une relecture peut augmenter rejets ou doublons. |
 | Interface et tests | Implémentation et préparation assistées par ChatGPT à partir du code réel et du contrat. | Vérifications consignées dans les rapports de revue, avec leur environnement. | Ne pas attribuer ces exécutions Linux au poste Windows ni à un binôme humain. |
 | Documentation et remise | Relecture des fichiers réels et synthèse assistée. | Distinction entre résultats observés, attendus et non exécutés ; conservation des sources. | L'étudiant reste responsable de relire, comprendre et expliquer le code remis. |
 
@@ -55,3 +61,7 @@ Les attributions détaillées sont conservées dans [SOURCES.md](SOURCES.md), `c
 - Pourquoi `live` peut répondre 200 quand la base est indisponible.
 - Pourquoi les tests utilisent une base dédiée et ne doivent pas nettoyer `campus`.
 - Pourquoi le proxy web en conteneur utilise `host.docker.internal` en S2.
+- Pourquoi Kafka conserve les messages si le consommateur est arrêté, et pourquoi le groupe mémorise sa position.
+- Pourquoi valider l'offset seulement après le commit SQL évite de perdre une mesure lorsque PostgreSQL est indisponible.
+- Pourquoi une relecture peut augmenter le compteur de doublons sans augmenter le nombre de mesures stockées.
+- Pourquoi l'ordre entre plusieurs salles peut varier entre partitions, alors que les compteurs finaux restent identiques.

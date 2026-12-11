@@ -1,7 +1,7 @@
 # Recette — séances 1 et 2
 
 **Responsable :** Mohammed Boutour. **Version documentaire :** 11 décembre 2026.  
-**Périmètre :** conception, API, ingestion CSV, interface et tests locaux du starter reçu. Les étapes Compose complet, Kubernetes, cloud et publication d'images appartiennent aux séances ultérieures.
+**Périmètre :** conception S1, API, ingestion CSV, flux Kafka, interface et tests S2, selon les contrôles F01–F34 du support consulté le 11 décembre 2026. Les étapes Compose complet, Kubernetes, cloud et publication d'images appartiennent aux séances ultérieures.
 
 ## 1. Comment lire les preuves
 
@@ -21,6 +21,7 @@ Aucun identifiant de commit ni digest d'image n'était joint à l'archive. Les e
 - [Qualité et en-tête — Windows](preuves-s2/qualite-184e7a1b-6cf0-4f28-9562-0c80070a7c62.json), enregistré le 26 novembre 2026 à 12:36:58, fuseau +01:00.
 - [Validation automatisée API et worker — Linux](preuves-s2/validation-linux.json).
 - [Validation de l'interface](preuves-s2/validation-interface.json).
+- [Validation Kafka avec broker réel](preuves-s2/validation-kafka.json).
 
 Les deux fichiers Windows sont conservés sans transformation. Ils enregistrent des réponses de l'API, sans mot de passe ni contenu de `.env`.
 
@@ -52,9 +53,9 @@ Jeu : `65f5ccdb-0dff-45df-83f8-8c65a0f3fb82`. Source : JSON doublon, `statistics
 
 ## 3. Tests automatisés sur le backend livré
 
-**Résultat du 11 décembre 2026 : 90 tests réussis, 0 échec, 0 erreur, 0 test ignoré. Ruff réussit également.** La suite émet un avertissement de dépréciation lié aux dépendances Starlette/httpx ; il ne s'agit pas d'un échec de test. Source : [rapport Linux](preuves-s2/validation-linux.json).
+**Résultat final du 11 décembre 2026 : 126 tests réussis, 0 échec, 0 erreur, 0 test ignoré. Ruff réussit également sur `api` et `scripts`.** La suite émet un avertissement de dépréciation lié aux dépendances Starlette/httpx ; il ne s'agit pas d'un échec de test. Source : [rapport Linux](preuves-s2/validation-linux.json) et [sortie pytest](preuves-s2/pytest-linux.txt).
 
-L'environnement est Linux isolé, Python **3.12.16**, PostgreSQL **17.12**, base **`campus_test`**. Les versions des dépendances sont conservées dans `api/requirements-dev.lock` et enregistrées dans le rapport. Les modules `api/app/` testés sont identiques à ceux de l'archive reçue ; les tests ont été ajoutés dans `api/tests/`.
+L'environnement est Linux isolé, Python **3.12.16**, PostgreSQL **17.12**, base **`campus_test`**. Les dépendances ont été installées dans un environnement neuf depuis `api/requirements-dev.lock`, avec vérification SHA-256 (`--require-hashes`). Les versions sont enregistrées dans le rapport. Les modules CSV/API reçus sont conservés ; `stream.py` et `simulator.py` complètent désormais `api/app/`. La suite comprend 90 cas API/CSV et 36 cas Kafka. Les tests de la boucle Kafka utilisent des clients contrôlés autour de vraies transactions PostgreSQL ; le broker réel fait l'objet de la section 5.
 
 ### Isolation
 
@@ -74,12 +75,15 @@ La méthode de lancement sur le poste est décrite dans le [README](../README.md
 | Indicateurs et persistance | Agrégats par salle, filtres exacts et intervalle semi-ouvert, fuseaux UTC, relecture en nouvelle session. | F23–F25 |
 | Santé et version | Live indépendant de la DB, erreurs génériques 503 avec connexion réelle injoignable, table manquante, tables vides, version. | F26–F27 |
 | Résistance aux entrées | Valeurs ressemblant à du SQL traitées comme données ; contraintes SQL sur écritures directes ; vraie commande worker `--once`. | Contrôles complémentaires |
+| Messages Kafka | Objet JSON exact à cinq champs, rejets de structure et règles CSV communes ; 30 messages déterministes donnent 24 acceptées, 3 rejetées, 3 doublons. | F32–F33 |
+| Transactions du flux | Concurrence lors du premier message et mise à jour des compteurs, relecture sans double mesure, annulation SQL, plafond de 20 détails ; un lecteur SQL indépendant observe le commit avant la confirmation Kafka. | Invariants du flux |
+| Boucle et simulateur | Seek/reprise après erreur SQL, échec de confirmation d'offset, SIGTERM, fermeture du consommateur ; confirmation du producteur, envois non confirmés et file pleine. | Cycle de vie du flux, clients Kafka contrôlés |
 
 **F17 et F20 sont donc validés dans cette suite Linux.** La tentative Windows de novembre demeure un incident distinct dont le résultat exact n'est pas connu.
 
 ## 4. Interface et parcours navigateur
 
-La page reçue affichait « Interface à réaliser en séance 2 ». La version révisée fournit le parcours de création, sélection, dépôt, suivi, rapport, relance, statistiques et suppression.
+La page reçue affichait « Interface à réaliser en séance 2 ». La version révisée fournit le parcours de création, sélection, dépôt, suivi, rapport, relance, statistiques et suppression (**F28–F31**). Elle identifie aussi le rapport Kafka permanent comme un « Flux continu », avec un compteur de messages et une actualisation manuelle.
 
 **Résultat du 11 décembre 2026 : 17 cas navigateur réussis et aucune exception JavaScript non interceptée pendant les parcours testés.** Source : [rapport de vérification de l'interface](preuves-s2/validation-interface.json).
 
@@ -105,7 +109,7 @@ L'exécution utilise Chromium **159.0.8154.59** et Playwright **1.62.0** sous Li
 | Fin du suivi après deux minutes et reprise manuelle | Dépôt réel en attente ; **horloge navigateur avancée** pour exercer la borne sans attendre deux minutes réelles. |
 | Exceptions JavaScript | Aucune exception non interceptée reçue par l'écouteur `pageerror` pendant les parcours. |
 
-Les [deux vues annotées dans l'architecture](architecture.md#deux-vues-réalisées-et-annotées) montrent la création et le jeu traité. Les captures proviennent de cette vérification du 11 décembre, pas du poste Windows de Mohammed.
+Les [maquettes S1 annotées](maquettes-s1.md) distinguent les états chargement, vide, données et erreur. Les captures de l'[architecture](architecture.md) montrent la création et le jeu traité. Elles proviennent de cette vérification du 11 décembre, pas du poste Windows de Mohammed.
 
 ### Reprise de la version révisée sur Windows
 
@@ -122,7 +126,42 @@ Les exigences à contrôler lors de la reprise sur le poste sont :
 
 Cette table est une procédure de reprise, pas une preuve d'exécution sur le poste. Les jeux témoins de novembre n'ont pas besoin d'être supprimés pour la démonstration.
 
-## 5. Limites et suites à donner
+## 5. Kafka réel — F34 et reprise
+
+**Résultat du 11 décembre 2026 : réussi.** [Rapport complet](preuves-s2/validation-kafka.json), [journal du simulateur](preuves-s2/kafka-simulator.txt), [journal du consommateur](preuves-s2/kafka-stream.txt) et [capture réelle de l'interface](preuves-s2/interface-kafka.png).
+
+Environnement : **Apache Kafka 4.1.0**, distribution officielle vérifiée par SHA-512, **Java 21**, client Python **confluent-kafka 2.16.1** et **PostgreSQL 17.12**. Le broker KRaft à un nœud, la base `campus_kafka_test`, le topic neuf à trois partitions et les processus de l'application sont lancés dans un environnement Linux isolé. Les ports locaux sont attribués pour cette recette. **Le conteneur Docker et le poste Windows ne sont pas exécutés par ce contrôle.**
+
+### Démonstration contractuelle
+
+Commande réellement lancée depuis `api/`, avec les variables de connexion de l'environnement isolé : `python -m app.simulator --count 30 --interval 1`. Le consommateur réel tourne avec `python -m app.stream`.
+
+| Contrôle | Observation réelle |
+|---|---|
+| Livraison du simulateur | Retour 0 ; tous les messages envoyés confirmés par Kafka. |
+| Jeu créé | `Flux capteurs (Kafka)`, **24 mesures**. |
+| Rapport permanent | `kafka:campus.measurements`, statut `succeeded`. |
+| Compteurs | **30 lus, 24 acceptés, 3 rejetés, 3 doublons**. |
+| Motifs des trois rejets | `Invalid co2_ppm`, `Invalid message`, `Invalid humidity_pct`. |
+| Statistiques | Trois salles, huit mesures chacune ; total 24. |
+| Offsets du groupe | Toutes les partitions ayant reçu des messages sont confirmées jusqu'à leur fin. La partition vide n'a aucun offset à valider. |
+| Affichage | Rapport « Flux continu », compteurs 30/24/3/3, trois erreurs, trois salles, relance masquée ; actualisation manuelle et mise en page à 390 pixels contrôlées. Aucune exception JavaScript. |
+
+L'interface utilise le même Chromium que la section 4, la vraie API et les fichiers livrés, servis sur une même origine par `StaticFiles`. Le journal et la capture montrent les rangs réels des erreurs. L'ordre entre partitions peut varier ; les attentes portent sur les compteurs et les motifs, pas sur des rangs globaux imposés à 5/15/25.
+
+### Coupure de base et relecture
+
+Ces contrôles complémentaires sont réalisés **après** la capture du résultat contractuel. Ils modifient donc les compteurs de cette base d'essai ; ils ne changent pas le résultat des trente premiers messages.
+
+| Étape réelle | Résultat observé |
+|---|---|
+| Arrêter PostgreSQL, puis publier une mesure valide supplémentaire | Kafka confirme l'envoi ; le consommateur signale l'indisponibilité SQL et reste actif. Les offsets confirmés ne changent pas. |
+| Redémarrer le même cluster PostgreSQL | Le message en attente est relu et enregistré : **31 lus, 25 acceptés, 3 rejetés, 3 doublons**. L'offset avance après la transaction. |
+| Arrêter proprement le consommateur puis lancer un nouveau groupe sur les mêmes 31 messages | Le nombre de mesures reste **25**. Le rapport cumulé devient **62 lus, 25 acceptés, 6 rejetés, 31 doublons**. Les trois messages invalides sont à nouveau comptés comme rejets. |
+
+La garantie est un traitement **au moins une fois**, avec déduplication des mesures par contrainte SQL. Les compteurs décrivent les traitements reçus et incluent les relectures ; ils ne sont pas une déduplication globale des événements Kafka. Les écritures SQL sont validées avant les offsets. La procédure de démonstration du README utilise un topic, un groupe et un jeu neufs afin de retrouver le résultat contractuel sans effacer des données existantes.
+
+## 6. Limites et suites à donner
 
 | Point | État et conséquence |
 |---|---|
@@ -130,6 +169,7 @@ Cette table est une procédure de reprise, pas une preuve d'exécution sur le po
 | Nouvelle version sur Windows | Les fichiers révisés doivent être installés puis le parcours local relancé. Les preuves Linux ne garantissent pas la configuration du proxy Docker Desktop. |
 | Worker interrompu après réservation | Un dépôt peut rester `running`. Il n'existe pas de récupération automatique ni de relance publique de cet état. |
 | API sans authentification | Prototype local. Le champ `owner` ne contrôle pas les permissions. |
+| Revue par un autre binôme | Le parcours par un autre étudiant, demandé dans le support, n'est pas attesté. La revue assistée et les tests automatiques ne sont pas présentés comme une observation de binôme. |
 | Accès GitHub | Le dépôt est public et peut être consulté avec son lien. L'envoi du lien ne valide pas les fonctionnalités. |
 | Étapes ultérieures | Compose complet, Kubernetes, cloud, sauvegarde/restauration et publication d'images ne sont pas déclarés exécutés. Ils ne font pas partie de cette remise S1–S2. |
 
