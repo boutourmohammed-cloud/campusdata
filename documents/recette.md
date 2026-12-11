@@ -130,7 +130,7 @@ Cette table est une procédure de reprise, pas une preuve d'exécution sur le po
 | Nouvelle version sur Windows | Les fichiers révisés doivent être installés puis le parcours local relancé. Les preuves Linux ne garantissent pas la configuration du proxy Docker Desktop. |
 | Worker interrompu après réservation | Un dépôt peut rester `running`. Il n'existe pas de récupération automatique ni de relance publique de cet état. |
 | API sans authentification | Prototype local. Le champ `owner` ne contrôle pas les permissions. |
-| GitHub privé | Le professeur doit disposer d'un accès au dépôt ; le lien seul ne donne pas cet accès. L'envoi du lien ne valide pas les fonctionnalités. |
+| Accès GitHub | Le dépôt est public et peut être consulté avec son lien. L'envoi du lien ne valide pas les fonctionnalités. |
 | Étapes ultérieures | Compose complet, Kubernetes, cloud, sauvegarde/restauration et publication d'images ne sont pas déclarés exécutés. Ils ne font pas partie de cette remise S1–S2. |
 
 ## Références

@@ -42,6 +42,6 @@ Ces étapes décrivent une vérification reproductible ; elles ne préjugent pas
 
 ## Accès au dépôt
 
-Le dépôt a été créé **privé**. Après publication des fichiers, le professeur doit avoir accès au dépôt avec son compte GitHub, ou la visibilité doit être adaptée selon la consigne de remise. Une URL vers un dépôt privé ne donne pas d'accès à une personne non autorisée.
+Le dépôt a été créé **privé**, puis rendu **public** à la demande de l'étudiant. Le professeur peut consulter les fichiers avec le lien indiqué ci-dessus, sans invitation.
 
 L'archive de livraison ne contient pas le `.env` de travail ni le dossier `.venv`. `.env.example` reste un modèle à valeurs fictives. Les résultats d'installation locale et les secrets restent sur le poste ; les fichiers source, tests, données fictives et preuves sans secrets constituent le contenu à versionner.

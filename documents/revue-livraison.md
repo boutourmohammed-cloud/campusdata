@@ -25,7 +25,7 @@ L'interface a passé **17 cas navigateur** avec l'API, le worker et PostgreSQL r
 - Suivre le README pour vérifier la version révisée sur le poste, notamment le passage du navigateur par Nginx et la présence du worker.
 - Publier les fichiers source, tests, données fictives et documents ; conserver `.env` et `.venv` hors Git.
 - Ouvrir le dépôt GitHub après publication et vérifier que le README et les dossiers sont présents à sa racine.
-- Donner au professeur un accès au dépôt privé avant de transmettre le lien de remise.
+- Vérifier que le lien public du dépôt est accessible avant de le transmettre au professeur.
 - Expliquer les décisions du code et l'assistance reçue, documentée dans [SOURCES.md](SOURCES.md) et [journal.md](journal.md).
 
 La réalisation S1–S2 est distinguée des séances suivantes. Cette revue fournit des éléments vérifiables pour la remise ; elle ne prédit pas la note du professeur et ne certifie pas un déploiement non exécuté.
