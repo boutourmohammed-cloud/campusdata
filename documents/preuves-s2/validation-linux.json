@@ -1,7 +1,7 @@
 {
   "review_date": "2026-12-11",
   "suite": {
-    "tests": 90,
+    "tests": 126,
     "failures": 0,
     "errors": 0,
     "skipped": 0
@@ -33,13 +33,16 @@
     "api/app/routes.py": "a6d7d8167342192365e5c72b631c5435b442ac9ed6f091241f1fed8aa17f1c04",
     "api/app/schemas.py": "08904b7b306eed293690061a684b626f976b71d745a5a89de439b079805ac0ef",
     "api/app/services.py": "d368a7c3d3e7718187e5359aca9f051747a7e1d419a55b445301eefe63f3cc0e",
+    "api/app/simulator.py": "658ca23f31917bb57fc7c30e8a2fb5a12e476e589603f1e66a253caeff8c5637",
+    "api/app/stream.py": "27ced9a72c91e74031ec822a0b73e61f3d98e8b57879a2be17da00badf19f68f",
     "api/app/worker.py": "28d9138b1fc8fc202679afaebcc721f8c7ef842673bc3275c3458fa65f1e498c",
     "api/tests/conftest.py": "b8e4c9e9067d6622c7dc3064ad17ab4d3e6a32fdc9d3a8bd9c5d6d6917fd2c74",
     "api/tests/test_api.py": "e19ca48701132ab1af20eab7f9122c1e56254a88041be59c1b222ffd1d690474",
     "api/tests/test_health.py": "3f7c794c490ffcf9a20a89fca9e57babb5d75a2dda8b00e27f9438664c9b84f9",
+    "api/tests/test_stream.py": "2b7a32aa25463e5393a2f92f42ba95034960508d737cdd76e89ec1df73ac9f7d",
     "api/tests/test_worker.py": "e02886db96ca7a4350d232c07d189984bdc3e0355b58ca72d2d8a96c383b9c31",
-    "api/requirements.lock": "6d7bb0280d0c204a2f4497368a8f035009889233c234646820a19a930577cd61",
-    "api/requirements-dev.lock": "cbf74589077191ff49d3c1cdc2a487a234ae5ba1e8e89e3f2096b43613a9747e",
+    "api/requirements.lock": "660613893e5f6f1148e57c75b62cf2f88067b72efbd872611aa2e042907cd3b1",
+    "api/requirements-dev.lock": "afa24def2b1b5903f385ab6f628c0d325e5e870303f04f9ba9a1f7adc8ae718b",
     "pyproject.toml": "6819fb330bf018f9ba706a6c10fb5caf03f3bb399c9240e78091e9ac72934993",
     "data/en-tete-invalide.csv": "ec6fa5f2587a9b3ad9283b24dc99bda489f234e38137161ed61f1eac8e5b40f7",
     "data/mesures-avec-erreurs.csv": "a4442d95952afdacd401974a1e6cd62fc2502766389cad88b111c7c09324aedb",
@@ -56,9 +59,17 @@
     "sqlalchemy": "2.0.57",
     "psycopg": "3.3.9",
     "pytest": "9.2.0",
-    "ruff": "0.17.5"
+    "ruff": "0.17.5",
+    "confluent-kafka": "2.16.1"
   },
   "ruff_exit_code": 0,
   "pytest_exit_code": 0,
-  "scope": "API, PostgreSQL, CSV parser and worker; includes F17 error cap and F20 retry. Not Windows, UI, Docker, Kubernetes or cloud validation."
+  "scope": "API, PostgreSQL, CSV parser/worker, Kafka validation/transactions and mocked consumer lifecycle; includes F17, F20, F32 and F33. Real Kafka is documented separately in validation-kafka.json. Not Windows, Docker, Kubernetes or cloud validation.",
+  "dependency_installation": {
+    "fresh_environment": true,
+    "command": "uv pip install --require-hashes -r api/requirements-dev.lock",
+    "result": "passed",
+    "installed_linux_packages": 28,
+    "conditional_windows_packages": "Resolved in universal lock, not installed or executed on Linux."
+  }
 }

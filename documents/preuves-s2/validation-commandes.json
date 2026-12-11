@@ -1,21 +1,64 @@
 {
-  "review_date": "2026-12-11",
-  "scope": "Targeted helper review in a temporary Linux copy; no Docker, Windows, or actual helper database creation execution.",
+  "recorded_at_utc": "2026-12-11T10:47:39.885561+00:00",
+  "result": "passed",
+  "checks_passed": 7,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
   "python": "3.12.16",
-  "ruff_scripts_exit_code": 0,
-  "checks": {
-    "env_creation_and_no_overwrite": true,
-    "generated_password_not_printed": true,
-    "env_owner_only_permissions_linux": true,
-    "special_credentials_roundtrip": true,
-    "test_database_url": true,
-    "non_simple_or_too_long_database_names_refused": true,
-    "simple_database_names_roundtrip_up_to_63_characters": true,
-    "placeholder_refused": true,
-    "duplicate_refused": true,
-    "work_database_must_differ_from_test": true,
-    "help_without_database_connection": true
+  "python_executable": "/workspace/scratch/ec7d6c50f4bc/.venv-s2-api-check/bin/python",
+  "source": {
+    "path": "scripts/campus.py",
+    "sha256": "a4e852536efa712113a43a71d7cf21795ec41592680febc44797342ea7609298"
   },
-  "business_suite_count_unchanged": 90,
-  "correction": "Reject ambiguous database names; allow ASCII identifiers of at most 63 characters."
+  "scope": {
+    "temporary_files_only": true,
+    "mocked_dispatch_for_simulator_and_stream": true,
+    "real_linux_signal_subprocess_check": true,
+    "windows_executed": false,
+    "docker_executed": false,
+    "database_connection_or_creation": false,
+    "kafka_broker_connection": false,
+    "full_application_suite_included": false
+  },
+  "limitations": [
+    "PowerShell 5.1 and Windows console signal handling were not executed here.",
+    "No live PostgreSQL or Kafka service was used or created by these checks.",
+    "These seven helper checks are separate from pytest and do not increase its count."
+  ],
+  "checks": [
+    {
+      "name": "env_preservation",
+      "result": "passed",
+      "details": "Created a temporary .env, called env a second time and compared exact bytes; the existing file was unchanged. No password is included in this report."
+    },
+    {
+      "name": "legacy_env_and_local_url",
+      "result": "passed",
+      "details": "A three-key legacy .env gained Kafka defaults in the child environment without file mutation; local PostgreSQL host and URL-encoding of a dummy password were verified without connecting."
+    },
+    {
+      "name": "environment_precedence",
+      "result": "passed",
+      "details": "A terminal KAFKA_TOPIC overrode the default, while an obsolete terminal DATABASE_URL was replaced with the local URL rebuilt from .env."
+    },
+    {
+      "name": "finite_simulator_dispatch",
+      "result": "passed",
+      "details": "With run_module mocked, simulate dispatched app.simulator with argument list --count 30 --interval 1; no producer was launched."
+    },
+    {
+      "name": "stream_dispatch",
+      "result": "passed",
+      "details": "With run_module mocked, stream dispatched app.stream without extra CLI arguments; no consumer was launched."
+    },
+    {
+      "name": "finite_count_guard",
+      "result": "passed",
+      "details": "The helper rejected --count 0 with argparse exit code 2 before launching the simulator."
+    },
+    {
+      "name": "linux_graceful_child_shutdown",
+      "result": "passed",
+      "details": "A real helper/child process group received SIGINT. The child finished a one-second cleanup and wrote its marker; helper exited 130 without forced kill. This exercised the final Popen implementation on Linux only."
+    }
+  ]
 }

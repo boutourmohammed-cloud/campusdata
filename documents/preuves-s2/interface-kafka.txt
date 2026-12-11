@@ -1,0 +1,1 @@
+PASS actual Kafka report, cumulative labels, errors, statistics, refresh, mobile layout

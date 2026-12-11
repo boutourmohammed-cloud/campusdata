@@ -1,0 +1,33 @@
+2026-12-11 10:50:09,392 INFO lecture du topic campus.measurements sur 127.0.0.1:55729
+2026-12-11 10:50:12,655 INFO message partition 2 offset 0 : accepted
+2026-12-11 10:50:12,669 INFO message partition 2 offset 1 : accepted
+2026-12-11 10:50:12,683 INFO message partition 2 offset 2 : accepted
+2026-12-11 10:50:12,697 INFO message partition 1 offset 0 : accepted
+2026-12-11 10:50:12,713 INFO message partition 1 offset 1 : accepted
+2026-12-11 10:50:12,724 INFO message partition 1 offset 2 : Invalid co2_ppm
+2026-12-11 10:50:12,738 INFO message partition 1 offset 3 : accepted
+2026-12-11 10:50:12,752 INFO message partition 1 offset 4 : accepted
+2026-12-11 10:50:12,766 INFO message partition 1 offset 5 : accepted
+2026-12-11 10:50:12,781 INFO message partition 1 offset 6 : duplicate
+2026-12-11 10:50:12,795 INFO message partition 1 offset 7 : accepted
+2026-12-11 10:50:12,810 INFO message partition 1 offset 8 : accepted
+2026-12-11 10:50:13,160 INFO message partition 2 offset 3 : accepted
+2026-12-11 10:50:13,171 INFO message partition 1 offset 9 : accepted
+2026-12-11 10:50:13,182 INFO message partition 1 offset 10 : Invalid message
+2026-12-11 10:50:14,161 INFO message partition 1 offset 11 : accepted
+2026-12-11 10:50:14,171 INFO message partition 1 offset 12 : accepted
+2026-12-11 10:50:14,192 INFO message partition 2 offset 4 : accepted
+2026-12-11 10:50:15,160 INFO message partition 1 offset 13 : accepted
+2026-12-11 10:50:15,171 INFO message partition 2 offset 5 : accepted
+2026-12-11 10:50:15,184 INFO message partition 2 offset 6 : duplicate
+2026-12-11 10:50:16,160 INFO message partition 2 offset 7 : accepted
+2026-12-11 10:50:16,178 INFO message partition 1 offset 14 : accepted
+2026-12-11 10:50:16,194 INFO message partition 1 offset 15 : accepted
+2026-12-11 10:50:17,159 INFO message partition 1 offset 16 : accepted
+2026-12-11 10:50:17,171 INFO message partition 1 offset 17 : accepted
+2026-12-11 10:50:17,182 INFO message partition 2 offset 8 : Invalid humidity_pct
+2026-12-11 10:50:18,155 INFO message partition 1 offset 18 : accepted
+2026-12-11 10:50:18,179 INFO message partition 1 offset 19 : duplicate
+2026-12-11 10:50:18,193 INFO message partition 2 offset 9 : accepted
+2026-12-11 10:50:20,124 ERROR base indisponible ou tables absentes, message relu dans 5 s
+2026-12-11 10:50:25,150 INFO message partition 2 offset 10 : accepted

@@ -1,0 +1,32 @@
+2026-12-11 10:50:26,688 INFO lecture du topic campus.measurements sur 127.0.0.1:55729
+2026-12-11 10:50:26,927 INFO message partition 2 offset 0 : duplicate
+2026-12-11 10:50:26,941 INFO message partition 2 offset 1 : duplicate
+2026-12-11 10:50:26,956 INFO message partition 2 offset 2 : duplicate
+2026-12-11 10:50:26,967 INFO message partition 2 offset 3 : duplicate
+2026-12-11 10:50:26,977 INFO message partition 2 offset 4 : duplicate
+2026-12-11 10:50:26,993 INFO message partition 2 offset 5 : duplicate
+2026-12-11 10:50:27,007 INFO message partition 2 offset 6 : duplicate
+2026-12-11 10:50:27,019 INFO message partition 2 offset 7 : duplicate
+2026-12-11 10:50:27,029 INFO message partition 2 offset 8 : Invalid humidity_pct
+2026-12-11 10:50:27,044 INFO message partition 2 offset 9 : duplicate
+2026-12-11 10:50:27,057 INFO message partition 2 offset 10 : duplicate
+2026-12-11 10:50:27,068 INFO message partition 1 offset 0 : duplicate
+2026-12-11 10:50:27,080 INFO message partition 1 offset 1 : duplicate
+2026-12-11 10:50:27,089 INFO message partition 1 offset 2 : Invalid co2_ppm
+2026-12-11 10:50:27,102 INFO message partition 1 offset 3 : duplicate
+2026-12-11 10:50:27,113 INFO message partition 1 offset 4 : duplicate
+2026-12-11 10:50:27,124 INFO message partition 1 offset 5 : duplicate
+2026-12-11 10:50:27,135 INFO message partition 1 offset 6 : duplicate
+2026-12-11 10:50:27,146 INFO message partition 1 offset 7 : duplicate
+2026-12-11 10:50:27,158 INFO message partition 1 offset 8 : duplicate
+2026-12-11 10:50:27,170 INFO message partition 1 offset 9 : duplicate
+2026-12-11 10:50:27,179 INFO message partition 1 offset 10 : Invalid message
+2026-12-11 10:50:27,190 INFO message partition 1 offset 11 : duplicate
+2026-12-11 10:50:27,202 INFO message partition 1 offset 12 : duplicate
+2026-12-11 10:50:27,213 INFO message partition 1 offset 13 : duplicate
+2026-12-11 10:50:27,257 INFO message partition 1 offset 14 : duplicate
+2026-12-11 10:50:27,271 INFO message partition 1 offset 15 : duplicate
+2026-12-11 10:50:27,281 INFO message partition 1 offset 16 : duplicate
+2026-12-11 10:50:27,294 INFO message partition 1 offset 17 : duplicate
+2026-12-11 10:50:27,307 INFO message partition 1 offset 18 : duplicate
+2026-12-11 10:50:27,318 INFO message partition 1 offset 19 : duplicate

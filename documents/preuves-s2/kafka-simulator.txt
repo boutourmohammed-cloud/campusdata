@@ -1,0 +1,32 @@
+2026-12-11 10:50:09,132 INFO envoi vers 127.0.0.1:55729, topic campus.measurements, un tour toutes les 1 s
+2026-12-11 10:50:09,132 INFO message 1 -> A101 : valid
+2026-12-11 10:50:09,132 INFO message 2 -> A102 : valid
+2026-12-11 10:50:09,132 INFO message 3 -> B201 : valid
+2026-12-11 10:50:10,133 INFO message 4 -> A101 : valid
+2026-12-11 10:50:10,133 INFO message 5 -> A102 : invalid (Invalid co2_ppm)
+2026-12-11 10:50:10,133 INFO message 6 -> B201 : valid
+2026-12-11 10:50:11,133 INFO message 7 -> A101 : valid
+2026-12-11 10:50:11,134 INFO message 8 -> A102 : valid
+2026-12-11 10:50:11,134 INFO message 9 -> B201 : valid
+2026-12-11 10:50:12,134 INFO message 10 -> B201 : duplicate
+2026-12-11 10:50:12,134 INFO message 11 -> A102 : valid
+2026-12-11 10:50:12,134 INFO message 12 -> B201 : valid
+2026-12-11 10:50:13,134 INFO message 13 -> A101 : valid
+2026-12-11 10:50:13,135 INFO message 14 -> A102 : valid
+2026-12-11 10:50:13,135 INFO message 15 -> B201 : invalid (Invalid message)
+2026-12-11 10:50:14,135 INFO message 16 -> A101 : valid
+2026-12-11 10:50:14,135 INFO message 17 -> A102 : valid
+2026-12-11 10:50:14,135 INFO message 18 -> B201 : valid
+2026-12-11 10:50:15,136 INFO message 19 -> A101 : valid
+2026-12-11 10:50:15,136 INFO message 20 -> A101 : duplicate
+2026-12-11 10:50:15,136 INFO message 21 -> B201 : valid
+2026-12-11 10:50:16,136 INFO message 22 -> A101 : valid
+2026-12-11 10:50:16,136 INFO message 23 -> A102 : valid
+2026-12-11 10:50:16,136 INFO message 24 -> B201 : valid
+2026-12-11 10:50:17,137 INFO message 25 -> A101 : invalid (Invalid humidity_pct)
+2026-12-11 10:50:17,137 INFO message 26 -> A102 : valid
+2026-12-11 10:50:17,137 INFO message 27 -> B201 : valid
+2026-12-11 10:50:18,137 INFO message 28 -> A101 : valid
+2026-12-11 10:50:18,137 INFO message 29 -> A102 : valid
+2026-12-11 10:50:18,137 INFO message 30 -> A102 : duplicate
+2026-12-11 10:50:18,142 INFO tous les messages envoyés sont confirmés par Kafka

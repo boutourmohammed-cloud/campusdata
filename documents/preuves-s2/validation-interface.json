@@ -101,8 +101,8 @@
   "uncaught_javascript_errors": [],
   "scope": "Actual delivered HTML/CSS/JS with actual API and worker, same-origin StaticFiles for test. Nginx/Docker and Windows were not executed here. Network fault and clock simulations are labelled per case.",
   "source_sha256": {
-    "web/index.html": "516ed49c862e3e403eea8b687e78dcf20a2a57a7146a5ebfdebe9223e6cef2fa",
-    "web/app.js": "aacad55417cea525d0ae2ce3c7c66ca5d05ef1a72cbc426110d54285533d34c5",
+    "web/index.html": "a7aeebde9dd430a99d0092b19851f355e68c64f138d59d1d9bc6cb46bbe56ab8",
+    "web/app.js": "ff87831f8938a4ed52cc0bfa5dca4fe5d4e11d1b3c19ad6d390eeac56a0c1c31",
     "web/styles.css": "8a35b04a5dcebfe53a28a5e5f302dac1d89834944681c25c016fcca623e16700"
   }
 }
