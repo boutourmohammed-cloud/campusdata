@@ -1,0 +1,108 @@
+{
+  "review_date": "2026-12-11",
+  "status": "passed",
+  "cases_passed": 17,
+  "cases": [
+    {
+      "case": "Empty state, API version, keyboard entry",
+      "result": "passed",
+      "mode": "real API/PostgreSQL"
+    },
+    {
+      "case": "Dataset creation and untrusted text displayed literally",
+      "result": "passed",
+      "mode": "real API/PostgreSQL"
+    },
+    {
+      "case": "Real HTTP 409 and Pydantic 422 list displayed; button recovers",
+      "result": "passed",
+      "mode": "real API/PostgreSQL"
+    },
+    {
+      "case": "CSV upload returns 202 and shows pending without invented counters",
+      "result": "passed",
+      "mode": "real API/PostgreSQL"
+    },
+    {
+      "case": "Actual worker completion, auto-polling, 63 rows and three room statistics",
+      "result": "passed",
+      "mode": "real API/PostgreSQL"
+    },
+    {
+      "case": "Second upload yields 63 duplicates and unchanged dataset",
+      "result": "passed",
+      "mode": "real API/PostgreSQL"
+    },
+    {
+      "case": "Room and local-time filters, UTC conversion, inclusive/exclusive boundaries",
+      "result": "passed",
+      "mode": "real API/PostgreSQL"
+    },
+    {
+      "case": "Invalid period, empty filter result and reset",
+      "result": "passed",
+      "mode": "real API/PostgreSQL"
+    },
+    {
+      "case": "Responsive 390px layout without horizontal page overflow",
+      "result": "passed",
+      "mode": "real Chromium layout"
+    },
+    {
+      "case": "Mixed CSV, 4 accepted / 7 rejected / 1 duplicate, line reasons",
+      "result": "passed",
+      "mode": "real API/PostgreSQL"
+    },
+    {
+      "case": "Failed header, retry pending reset, same file fails again",
+      "result": "passed",
+      "mode": "real API/PostgreSQL"
+    },
+    {
+      "case": "30 invalid lines, 20 error details, no extra measurements",
+      "result": "passed",
+      "mode": "real API/PostgreSQL"
+    },
+    {
+      "case": "Empty and oversized file feedback before upload",
+      "result": "passed",
+      "mode": "real browser file validation"
+    },
+    {
+      "case": "Cancelled deletion preserves data; confirmed deletion handles 204 and cascades",
+      "result": "passed",
+      "mode": "real API/PostgreSQL"
+    },
+    {
+      "case": "Network and HTML 502 errors, button recovery and refreshed data",
+      "result": "passed",
+      "mode": "browser network faults deliberately simulated"
+    },
+    {
+      "case": "Two-minute polling deadline and manual resume",
+      "result": "passed",
+      "mode": "real pending upload; browser clock advanced"
+    },
+    {
+      "case": "No uncaught JavaScript exception across tested journeys",
+      "result": "passed",
+      "mode": "real Chromium pageerror listener"
+    }
+  ],
+  "browser": "159.0.8154.59",
+  "playwright": "1.62.0",
+  "platform": "isolated Linux; Chromium; PostgreSQL 17.12",
+  "viewports": [
+    "1440x1080",
+    "390x844"
+  ],
+  "timezone": "Europe/Paris",
+  "database": "campus_ui_test",
+  "uncaught_javascript_errors": [],
+  "scope": "Actual delivered HTML/CSS/JS with actual API and worker, same-origin StaticFiles for test. Nginx/Docker and Windows were not executed here. Network fault and clock simulations are labelled per case.",
+  "source_sha256": {
+    "web/index.html": "516ed49c862e3e403eea8b687e78dcf20a2a57a7146a5ebfdebe9223e6cef2fa",
+    "web/app.js": "aacad55417cea525d0ae2ce3c7c66ca5d05ef1a72cbc426110d54285533d34c5",
+    "web/styles.css": "8a35b04a5dcebfe53a28a5e5f302dac1d89834944681c25c016fcca623e16700"
+  }
+}

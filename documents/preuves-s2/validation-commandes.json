@@ -1,0 +1,21 @@
+{
+  "review_date": "2026-12-11",
+  "scope": "Targeted helper review in a temporary Linux copy; no Docker, Windows, or actual helper database creation execution.",
+  "python": "3.12.16",
+  "ruff_scripts_exit_code": 0,
+  "checks": {
+    "env_creation_and_no_overwrite": true,
+    "generated_password_not_printed": true,
+    "env_owner_only_permissions_linux": true,
+    "special_credentials_roundtrip": true,
+    "test_database_url": true,
+    "non_simple_or_too_long_database_names_refused": true,
+    "simple_database_names_roundtrip_up_to_63_characters": true,
+    "placeholder_refused": true,
+    "duplicate_refused": true,
+    "work_database_must_differ_from_test": true,
+    "help_without_database_connection": true
+  },
+  "business_suite_count_unchanged": 90,
+  "correction": "Reject ambiguous database names; allow ASCII identifiers of at most 63 characters."
+}

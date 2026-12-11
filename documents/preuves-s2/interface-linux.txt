@@ -1,0 +1,17 @@
+PASS Empty state, API version, keyboard entry
+PASS Dataset creation and untrusted text displayed literally
+PASS Real HTTP 409 and Pydantic 422 list displayed; button recovers
+PASS CSV upload returns 202 and shows pending without invented counters
+PASS Actual worker completion, auto-polling, 63 rows and three room statistics
+PASS Second upload yields 63 duplicates and unchanged dataset
+PASS Room and local-time filters, UTC conversion, inclusive/exclusive boundaries
+PASS Invalid period, empty filter result and reset
+PASS Responsive 390px layout without horizontal page overflow
+PASS Mixed CSV, 4 accepted / 7 rejected / 1 duplicate, line reasons
+PASS Failed header, retry pending reset, same file fails again
+PASS 30 invalid lines, 20 error details, no extra measurements
+PASS Empty and oversized file feedback before upload
+PASS Cancelled deletion preserves data; confirmed deletion handles 204 and cascades
+PASS Network and HTML 502 errors, button recovery and refreshed data
+PASS Two-minute polling deadline and manual resume
+PASS No uncaught JavaScript exception across tested journeys
