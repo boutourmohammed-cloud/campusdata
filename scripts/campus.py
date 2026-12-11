@@ -3,6 +3,7 @@
 Le fichier .env reste sur le poste. Chaque processus reçoit son URL locale sans
 l'afficher. La commande test utilise exclusivement la base jetable campus_test.
 Les conteneurs Compose utilisent leur propre configuration, avec l'hôte db.
+Kafka : variables du terminal, puis .env, puis valeurs locales par défaut.
 """
 
 import argparse
@@ -19,6 +20,13 @@ from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 TEST_DATABASE = "campus_test"
+DATABASE_KEYS = {"POSTGRES_USER", "POSTGRES_DB", "POSTGRES_PASSWORD"}
+KAFKA_DEFAULTS = {
+    "KAFKA_BOOTSTRAP_SERVERS": "127.0.0.1:9092",
+    "KAFKA_TOPIC": "campus.measurements",
+    "KAFKA_GROUP_ID": "campus-stream",
+    "STREAM_DATASET_NAME": "Flux capteurs (Kafka)",
+}
 
 
 def create_environment():
@@ -30,6 +38,7 @@ def create_environment():
         "POSTGRES_USER=campus\nPOSTGRES_DB=campus\n"
         f"POSTGRES_PASSWORD={password}\n"
         f"DATABASE_URL=postgresql+psycopg://campus:{password}@db:5432/campus\n"
+        + "".join(f"{key}={value}\n" for key, value in KAFKA_DEFAULTS.items())
     )
     try:
         # Le mode x refuse d'écraser une configuration existante, même après un second lancement.
@@ -43,20 +52,22 @@ def create_environment():
     return 0
 
 
-def database_configuration():
-    """Lire les trois clés nécessaires, sans exécuter le contenu du fichier."""
+def file_configuration(missing_ok=False):
+    """Lire uniquement les clés utiles, sans exécuter le contenu du fichier."""
     path = ROOT / ".env"
     if not path.is_file():
+        if missing_ok:
+            return {}
         raise RuntimeError(".env absent : lancer d'abord scripts/campus.py env.")
     values = {}
-    required = {"POSTGRES_USER", "POSTGRES_DB", "POSTGRES_PASSWORD"}
+    accepted = DATABASE_KEYS | KAFKA_DEFAULTS.keys()
     for line in path.read_text(encoding="utf-8-sig").splitlines():
         stripped = line.strip()
         if not stripped or stripped.startswith("#") or "=" not in stripped:
             continue
         key, value = stripped.split("=", 1)
         key, value = key.strip(), value.strip()
-        if key not in required:
+        if key not in accepted:
             continue
         if key in values:
             raise RuntimeError(f"Cle repetee dans .env : {key}.")
@@ -65,7 +76,13 @@ def database_configuration():
         if not value or value == "CHANGE_ME":
             raise RuntimeError(f"Valeur manquante ou placeholder pour {key} dans .env.")
         values[key] = value
-    if required - values.keys():
+    return values
+
+
+def database_configuration():
+    """Vérifier la base de travail sans consulter ni modifier les données."""
+    values = file_configuration()
+    if DATABASE_KEYS - values.keys():
         raise RuntimeError(".env doit definir POSTGRES_USER, POSTGRES_DB et POSTGRES_PASSWORD.")
     # Le composant database d'une URL SQLAlchemy n'est pas décodé comme le
     # mot de passe. Limiter le nom aux identifiants simples évite toute ambiguïté.
@@ -79,12 +96,23 @@ def database_configuration():
     return values
 
 
+def kafka_environment(values):
+    """Permettre une recette isolée en surchargeant topic/groupe/jeu par terminal."""
+    environment = os.environ.copy()
+    for key, default in KAFKA_DEFAULTS.items():
+        value = environment.get(key, values.get(key, default)).strip()
+        if not value:
+            raise RuntimeError(f"La variable Kafka {key} est vide.")
+        environment[key] = value
+    return environment
+
+
 def local_environment(values, database=None):
     """Ignorer une ancienne DATABASE_URL du terminal et viser explicitement le poste."""
     database = database or values["POSTGRES_DB"]
     user = quote(values["POSTGRES_USER"], safe="")
     password = quote(values["POSTGRES_PASSWORD"], safe="")
-    environment = os.environ.copy()
+    environment = kafka_environment(values)
     environment["DATABASE_URL"] = (
         f"postgresql+psycopg://{user}:{password}@127.0.0.1:5432/{quote(database, safe='')}"
     )
@@ -93,7 +121,20 @@ def local_environment(values, database=None):
 
 
 def run_module(module, arguments, environment, cwd=ROOT / "api"):
-    return subprocess.call([sys.executable, "-m", module, *arguments], cwd=cwd, env=environment)
+    process = subprocess.Popen([sys.executable, "-m", module, *arguments], cwd=cwd, env=environment)
+    try:
+        return process.wait()
+    except KeyboardInterrupt:
+        # Ctrl+C atteint aussi l'enfant dans la console. Laisser le simulateur
+        # confirmer ses messages et le consommateur fermer proprement son groupe.
+        print("\nArret en cours (35 s maximum). Ctrl+C a nouveau pour forcer.", flush=True)
+        try:
+            process.wait(timeout=35)
+        except (KeyboardInterrupt, subprocess.TimeoutExpired):
+            process.kill()
+            process.wait()
+            print("Arret force : consulter le rapport avant de reprendre.", flush=True)
+        return 130
 
 
 def run_tests(values):
@@ -128,7 +169,7 @@ def run_tests(values):
 
 
 def status():
-    """Sonder les deux points d'entrée sans modifier données ou configuration."""
+    """Sonder HTTP et les métadonnées Kafka, sans créer de topic ni modifier la DB."""
     failures = 0
     for port in (8000, 8080):
         for path in ("/health/live", "/health/ready", "/api/version"):
@@ -143,6 +184,24 @@ def status():
             except (URLError, TimeoutError, ValueError, OSError):
                 failures += 1
                 print(f"{url} -> indisponible ou reponse illisible")
+    try:
+        from confluent_kafka import KafkaException
+        from confluent_kafka.admin import AdminClient
+    except ImportError:
+        print("Kafka -> client absent ; installer api/requirements-dev.lock.")
+        return 1
+    environment = kafka_environment(file_configuration(missing_ok=True))
+    bootstrap = environment["KAFKA_BOOTSTRAP_SERVERS"]
+    try:
+        client = AdminClient({"bootstrap.servers": bootstrap, "socket.timeout.ms": 5000,
+                              "log_level": 0})
+        metadata = client.list_topics(timeout=5)
+        if not metadata.brokers:
+            raise RuntimeError("Aucun broker dans les metadonnees.")
+        print(f"Kafka {bootstrap} -> {len(metadata.brokers)} broker(s) accessible(s)")
+    except (KafkaException, RuntimeError, ValueError):
+        failures += 1
+        print(f"Kafka {bootstrap} -> indisponible ; verifier le service kafka et ses logs")
     return int(failures > 0)
 
 
@@ -155,13 +214,25 @@ def main(argv=None):
     api.add_argument("--host", choices=("0.0.0.0", "127.0.0.1"), default="0.0.0.0")
     worker = actions.add_parser("worker", help="Traiter les CSV, terminal a laisser ouvert")
     worker.add_argument("--once", action="store_true", help="Vider la file pending puis terminer")
+    actions.add_parser("stream", help="Consommer Kafka vers PostgreSQL, terminal a laisser ouvert")
+    simulate = actions.add_parser("simulate", help="Publier un nombre fini de messages Kafka")
+    simulate.add_argument("--count", type=int, default=30, help="Nombre de messages, 30 par defaut")
+    simulate.add_argument("--interval", type=int, default=1,
+                          help="Secondes entre tours des trois salles, au moins 1")
     actions.add_parser("test", help="Ruff et pytest, exclusivement dans campus_test")
-    actions.add_parser("status", help="Verifier API et interface, sans modification")
+    actions.add_parser("status", help="Verifier API, interface et broker Kafka, sans modification")
     args = parser.parse_args(argv)
     if args.action == "env":
         return create_environment()
     if args.action == "status":
         return status()
+    if args.action == "simulate":
+        if args.count < 1 or args.interval < 1:
+            parser.error("simulate exige --count >= 1 et --interval >= 1 (secondes).")
+        environment = kafka_environment(file_configuration(missing_ok=True))
+        return run_module(
+            "app.simulator", ["--count", str(args.count), "--interval", str(args.interval)], environment
+        )
     values = database_configuration()
     if args.action == "test":
         return run_tests(values)
@@ -175,6 +246,12 @@ def main(argv=None):
         )
     if args.action == "worker":
         return run_module("app.worker", ["--once"] if args.once else [], environment)
+    if args.action == "stream":
+        print(
+            f"Kafka : {environment['KAFKA_TOPIC']} ; groupe : {environment['KAFKA_GROUP_ID']} ; "
+            f"jeu : {environment['STREAM_DATASET_NAME']}. Garder ce terminal ouvert.", flush=True,
+        )
+        return run_module("app.stream", [], environment)
     return 1
 
 
