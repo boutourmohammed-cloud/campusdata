@@ -31,11 +31,13 @@ const reasons = {
   "measured_at in the future": "La mesure est datée de plus de 5 minutes dans le futur.",
   "Invalid temperature_c": "Température invalide (entre −30 et 60 °C).",
   "Expected 5 columns": "La ligne doit contenir exactement 5 colonnes.",
+  "Invalid message": "Message JSON invalide : les cinq champs de mesure sont obligatoires, sans champ supplémentaire.",
 };
 const number = (value, decimals = 0) => value == null ? "—" : Number(value).toLocaleString("fr-FR", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 const dateText = (value) => value ? new Date(value).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }) : "—";
 const current = (id, generation) => state.selectedId === id && state.generation === generation;
 const isActive = (ingestion) => ["pending", "running"].includes(ingestion.status);
+const isStream = (ingestion) => ingestion.status === "succeeded" && ingestion.filename.startsWith("kafka:");
 
 function el(tag, text, className) {
   const node = document.createElement(tag);
@@ -101,6 +103,9 @@ async function request(path, options = {}) {
 }
 function statusBadge(status) {
   return el("span", labels[status] || status, `status status-${Object.hasOwn(labels, status) ? status : "unknown"}`);
+}
+function ingestionBadge(ingestion) {
+  return isStream(ingestion) ? el("span", "Flux continu", "status status-succeeded") : statusBadge(ingestion.status);
 }
 function setSectionState(id, message, error = false) {
   $(id).textContent = message;
@@ -188,7 +193,7 @@ function renderIngestions() {
     const row = el("tr");
     row.classList.toggle("report-selected", item.id === state.reportId);
     row.append(el("td", item.filename), el("td", dateText(item.created_at)));
-    const status = el("td"); status.append(statusBadge(item.status)); row.append(status);
+    const status = el("td"); status.append(ingestionBadge(item)); row.append(status);
     row.append(el("td", item.rows_accepted == null ? "Rapport en attente" : `${number(item.rows_accepted)} acceptée(s) · ${number(item.rows_rejected)} rejetée(s) · ${number(item.rows_duplicate)} doublon(s)`));
     const action = el("td");
     const button = el("button", "Voir le rapport", "button small-button secondary");
@@ -205,17 +210,22 @@ function renderReport() {
   const item = state.ingestions.find((entry) => entry.id === state.reportId);
   $("ingestion-report").hidden = !item;
   if (!item) return;
+  const stream = isStream(item);
   $("report-filename").textContent = item.filename;
-  $("report-status").replaceChildren(statusBadge(item.status));
+  $("report-title").textContent = stream ? "Rapport du flux" : "Rapport du dépôt";
+  $("report-status").replaceChildren(ingestionBadge(item));
   $("report-counts").replaceChildren();
-  [["Lignes lues", item.rows_total], ["Acceptées", item.rows_accepted], ["Rejetées", item.rows_rejected], ["Doublons", item.rows_duplicate]].forEach(([label, count]) => {
+  [[stream ? "Messages lus" : "Lignes lues", item.rows_total], ["Acceptées", item.rows_accepted], ["Rejetées", item.rows_rejected], ["Doublons", item.rows_duplicate]].forEach(([label, count]) => {
     const box = el("div"); box.append(el("span", label), el("strong", number(count))); $("report-counts").append(box);
   });
-  $("report-message").textContent = item.error_message ? translate(item.error_message) : isActive(item) ? "Le traitement n’est pas terminé. Les compteurs seront disponibles à la fin." : `Traitement terminé le ${dateText(item.finished_at)}. Les doublons n’ajoutent aucune mesure.`;
+  $("report-message").textContent = stream ? `Rapport cumulatif du flux. Dernier message traité le ${dateText(item.finished_at)}. Cliquez sur « Actualiser les dépôts » pour voir les nouvelles mesures. Un message relu peut être compté comme doublon, sans ajouter de mesure.` : item.error_message ? translate(item.error_message) : isActive(item) ? "Le traitement n’est pas terminé. Les compteurs seront disponibles à la fin." : `Traitement terminé le ${dateText(item.finished_at)}. Les doublons n’ajoutent aucune mesure.`;
   const errors = Array.isArray(item.errors) ? item.errors : [];
   $("report-errors").hidden = !errors.length;
   $("errors-body").replaceChildren();
-  $("errors-note").textContent = `${number(errors.length)} erreur(s) détaillée(s) affichée(s), dans la limite des 20 premières. Le compteur « Rejetées » concerne toutes les lignes invalides.`;
+  $("errors-heading").textContent = stream ? "Erreurs de messages" : "Erreurs de lignes";
+  $("errors-position").textContent = stream ? "Message reçu" : "Ligne";
+  $("errors-caption").textContent = stream ? "Premières erreurs du flux, dans l’ordre de réception" : "Premières erreurs du fichier";
+  $("errors-note").textContent = `${number(errors.length)} erreur(s) détaillée(s) affichée(s), dans la limite des 20 premières. Le compteur « Rejetées » concerne ${stream ? "tous les messages invalides. Le numéro suit l’ordre de réception, qui peut différer de l’ordre d’envoi entre les salles." : "toutes les lignes invalides."}`;
   errors.forEach((error) => { const row = el("tr"); row.append(el("td", error.line), el("td", translate(error.reason))); $("errors-body").append(row); });
   $("retry-button").hidden = item.status !== "failed";
   $("retry-button").disabled = state.mutationIds.has(item.id);
