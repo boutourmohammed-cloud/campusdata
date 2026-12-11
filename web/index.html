@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>CampusData — Mesures des salles</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#workspace">Aller au contenu</a>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="CampusData, accueil"><span class="brand-mark" aria-hidden="true">C</span><span>CampusData<small>Mesures des salles</small></span></a>
+    <span class="version" id="version">Version : chargement…</span>
+  </header>
+  <main id="workspace" class="workspace">
+    <div class="page-heading"><div><p class="eyebrow">ESPACE DE TRAVAIL</p><h1>Vos données, salle par salle.</h1><p>Déposez vos mesures et consultez les résultats de leur traitement.</p></div><button id="refresh-all" class="button secondary" type="button">Actualiser</button></div>
+    <p id="message" class="notice" role="status" aria-live="polite" hidden></p>
+    <p id="error-message" class="notice error" role="alert" hidden></p>
+    <div class="layout">
+      <aside class="sidebar" aria-label="Gestion des jeux de données">
+        <section class="card dataset-card" aria-labelledby="datasets-heading">
+          <div class="section-heading"><h2 id="datasets-heading">Jeux de données</h2><span id="datasets-count" class="count">0</span></div>
+          <p id="datasets-state" class="muted" role="status">Chargement des jeux de données…</p>
+          <ul id="datasets" class="dataset-list"></ul>
+        </section>
+        <section class="card create-card" aria-labelledby="create-heading">
+          <h2 id="create-heading">Nouveau jeu</h2>
+          <p class="muted small">Regroupez les mesures d’un campus ou d’une campagne.</p>
+          <form id="create-form">
+            <label for="dataset-name">Nom du jeu <span class="required">*</span></label>
+            <input id="dataset-name" name="name" minlength="3" maxlength="120" required placeholder="Ex. Salles du campus" autocomplete="off">
+            <label for="dataset-owner">Responsable <span class="required">*</span></label>
+            <input id="dataset-owner" name="owner" minlength="2" maxlength="60" required value="Équipe" autocomplete="name">
+            <label for="dataset-description">Description <span class="optional">facultatif</span></label>
+            <textarea id="dataset-description" name="description" maxlength="2000" rows="3" placeholder="Période, bâtiment, objectif…"></textarea>
+            <button id="create-button" class="button primary full-width" type="submit">Créer le jeu</button>
+          </form>
+        </section>
+      </aside>
+      <div class="content">
+        <section id="welcome" class="card welcome" aria-labelledby="welcome-title">
+          <span class="welcome-symbol" aria-hidden="true">↗</span>
+          <p class="eyebrow">UN POINT DE DÉPART SIMPLE</p>
+          <h2 id="welcome-title">Choisissez un jeu de données</h2>
+          <p>Créez un jeu ou sélectionnez-en un dans la liste pour déposer un fichier CSV, suivre son traitement et explorer les mesures.</p>
+          <div class="steps"><span><b>01</b> Créer un jeu</span><span><b>02</b> Déposer un CSV</span><span><b>03</b> Lire les résultats</span></div>
+        </section>
+        <div id="dataset-detail" hidden>
+          <section class="card detail-header" aria-labelledby="dataset-title">
+            <div class="detail-heading"><div><p class="eyebrow">JEU SÉLECTIONNÉ</p><h2 id="dataset-title"></h2></div><button id="delete-dataset" class="button danger-quiet" type="button">Supprimer le jeu</button></div>
+            <p id="dataset-description-text" class="description" hidden></p>
+            <div class="dataset-meta"><span id="dataset-owner-text"></span><span id="dataset-created"></span><strong id="dataset-measurements" class="measure-pill"></strong></div>
+          </section>
+          <section class="card" aria-labelledby="upload-heading">
+            <div class="section-heading"><h2 id="upload-heading"><span class="section-number">01</span> Déposer des mesures</h2><span class="subtle-tag">CSV · 1 Mio max.</span></div>
+            <form id="upload-form" class="upload-form">
+              <div class="file-field"><label for="csv-file">Fichier CSV</label><input id="csv-file" name="file" type="file" accept=".csv,text/csv" required aria-describedby="csv-help"></div>
+              <button id="upload-button" class="button primary" type="submit">Déposer le fichier</button>
+            </form>
+            <p id="csv-help" class="muted small">Le fichier est reçu puis traité en arrière-plan. Un dépôt « En attente » n’a pas encore été analysé.</p>
+            <details class="csv-guide"><summary>Format attendu et règles de validation</summary><p>CSV UTF-8 séparé par des virgules, jusqu’à 10 000 lignes de données. Première ligne :</p><code>room,measured_at,co2_ppm,temperature_c,humidity_pct</code><p>Exemple :</p><code>A101,2026-10-05T08:00:00Z,650,21.5,45.0</code><p>Salle : 1 à 30 caractères. Date avec fuseau, au maximum 5 minutes dans le futur. CO₂ : 250 à 10 000 ppm ; température : −30 à 60 °C ; humidité : 0 à 100 %.</p></details>
+          </section>
+          <section class="card" aria-labelledby="ingestions-heading">
+            <div class="section-heading"><h2 id="ingestions-heading"><span class="section-number">02</span> Suivre les dépôts</h2><button id="refresh-ingestions" class="button small-button secondary" type="button">Actualiser les dépôts</button></div>
+            <p id="ingestions-state" class="muted" role="status"></p>
+            <p id="poll-status" class="poll-note" role="status" aria-live="polite" hidden></p>
+            <div class="table-scroll"><table id="ingestions-table" hidden><caption class="sr-only">Historique des fichiers déposés pour le jeu sélectionné</caption><thead><tr><th scope="col">Fichier</th><th scope="col">Déposé le</th><th scope="col">Statut</th><th scope="col">Résultat</th><th scope="col">Rapport</th></tr></thead><tbody id="ingestions-body"></tbody></table></div>
+            <section id="ingestion-report" class="report" aria-labelledby="report-title" hidden>
+              <div class="section-heading"><h3 id="report-title">Rapport du dépôt</h3><span id="report-status"></span></div>
+              <p id="report-filename" class="report-filename"></p>
+              <div id="report-counts" class="report-counts"></div>
+              <p id="report-message" class="muted"></p>
+              <div id="report-errors" hidden><h4>Erreurs de lignes</h4><p id="errors-note" class="muted small"></p><div class="table-scroll"><table><caption class="sr-only">Premières erreurs du fichier</caption><thead><tr><th scope="col">Ligne</th><th scope="col">Motif</th></tr></thead><tbody id="errors-body"></tbody></table></div></div>
+              <button id="retry-button" class="button secondary" type="button" hidden>Relancer ce dépôt</button>
+            </section>
+          </section>
+          <section class="card" aria-labelledby="stats-heading">
+            <div class="section-heading"><h2 id="stats-heading"><span class="section-number">03</span> Explorer les mesures</h2><span id="stats-summary" class="subtle-tag"></span></div>
+            <form id="stats-form" class="filter-form">
+              <div><label for="filter-room">Salle</label><input id="filter-room" name="room" maxlength="30" placeholder="Toutes les salles" autocomplete="off"></div>
+              <div><label for="filter-from">Depuis <span class="optional">inclus</span></label><input id="filter-from" name="from" type="datetime-local"></div>
+              <div><label for="filter-to">Jusqu’à <span class="optional">exclu</span></label><input id="filter-to" name="to" type="datetime-local"></div>
+              <div class="filter-actions"><button id="filter-button" class="button primary" type="submit">Filtrer</button><button id="reset-filters" class="button secondary" type="button">Réinitialiser</button></div>
+            </form>
+            <p id="timezone-note" class="muted small">Les dates saisies et affichées utilisent le fuseau horaire de votre navigateur.</p>
+            <p id="stats-state" class="muted" role="status"></p>
+            <div class="table-scroll"><table id="stats-table" hidden><caption class="sr-only">Indicateurs des mesures correspondant aux filtres, regroupés par salle</caption><thead><tr><th scope="col">Salle</th><th scope="col">Mesures</th><th scope="col">CO₂ moyen<br><span class="unit">ppm</span></th><th scope="col">CO₂ min.<br><span class="unit">ppm</span></th><th scope="col">CO₂ max.<br><span class="unit">ppm</span></th><th scope="col">Temp. moy.<br><span class="unit">°C</span></th><th scope="col">Humidité moy.<br><span class="unit">%</span></th><th scope="col">Dernière mesure</th></tr></thead><tbody id="stats-body"></tbody></table></div>
+          </section>
+        </div>
+      </div>
+    </div>
+    <footer>CampusData · Suivi des mesures de CO₂, température et humidité.</footer>
+  </main>
+</body>
+</html>
