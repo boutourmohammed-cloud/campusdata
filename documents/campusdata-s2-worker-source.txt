@@ -1,0 +1,17 @@
+Source: https://mtbinds.github.io/AIVANCITY-PROJECT/projet/seances/02-developpement/
+Contract: https://mtbinds.github.io/AIVANCITY-PROJECT/projet/conception/conception-detaillee/
+Source snapshot retrieved 2026-11-26.
+ingestion.py starts from section 4.1. check_line is completed using that section's
+supplied solution, and timedelta is added to the datetime import as directed.
+ingestion.py additionally records each CSV record's physical starting line using
+reader.line_num, including blank and multiline records, with CSV-compatible
+newline handling.
+worker.py starts from the complete supplied code in section 4.2, with two
+minimal corrections: inserts are batched at 1,000 rows within the same
+transaction to support the 10,000-row contract, and ingestions deleted before
+processing or failure reporting are logged and skipped safely.
+No API, database-model, Kafka, or frontend files are changed by this checkpoint.
+
+Prepared with ChatGPT assistance for this coursework checkpoint. The installer,
+Windows procedure and focused validation checks were prepared for this update.
+The supplied course examples remain attributed above.
