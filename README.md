@@ -181,6 +181,6 @@ L’interface suit les dépôts toutes les 2 secondes pendant deux minutes maxim
 
 ## 9. Accès au dépôt et attribution
 
-Dépôt : [boutourmohammed-cloud/campusdata](https://github.com/boutourmohammed-cloud/campusdata). Le dépôt est privé : le professeur doit disposer d’un accès accepté pour ouvrir ce lien. La publication sur GitHub conserve les sources ; le serveur local `127.0.0.1` fonctionne seulement sur le poste qui l’exécute.
+Dépôt : [boutourmohammed-cloud/campusdata](https://github.com/boutourmohammed-cloud/campusdata). Le dépôt est public : le professeur peut consulter les fichiers avec ce lien, sans invitation. La publication sur GitHub conserve les sources ; le serveur local `127.0.0.1` fonctionne seulement sur le poste qui l’exécute.
 
 Base pédagogique : [support CampusData](https://mtbinds.github.io/AIVANCITY-PROJECT/) et kit fourni pour les séances 1-2. Les modules, corrections, interface, tests et documents ont été assemblés avec assistance de ChatGPT. Les preuves Windows proviennent des exécutions communiquées par l’étudiant ; les preuves complémentaires précisent leur environnement. Les références et limites sont détaillées dans [les sources et contributions](documents/SOURCES.md) et dans les notes de source conservées.
