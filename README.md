@@ -1,10 +1,16 @@
-# CampusData — séances 1 et 2
+# CampusData — S1/S2 validées, S3 préparée
 
 Projet de **Mohammed Boutour** : dépôt de fichiers CSV et réception de mesures de salles par Kafka, contrôle de leur qualité et statistiques de CO₂, température et humidité.
 
-**Périmètre de cette remise : S1 et S2.** L’application comprend une API FastAPI, PostgreSQL, un worker CSV, un simulateur de capteurs, un consommateur Kafka et une interface web en français. Elle suit notamment la [tâche Kafka de la séance 2](https://mtbinds.github.io/AIVANCITY-PROJECT/projet/seances/02-developpement/). Les fichiers de la pile Compose complète, Kubernetes et CI sont conservés comme supports des séances suivantes ; ils ne constituent pas des déploiements réalisés.
+**S1 et S2 : application et preuves conservées ci-dessous.** L’application comprend une API FastAPI, PostgreSQL, un worker CSV, un simulateur de capteurs, un consommateur Kafka et une interface web en français. Elle suit notamment la [tâche Kafka de la séance 2](https://mtbinds.github.io/AIVANCITY-PROJECT/projet/seances/02-developpement/).
 
-## État vérifié au 14 décembre 2026
+## S3 — dockerisation préparée, recette Windows à exécuter
+
+La pile Compose complète prépare les **sept services dans Docker**, avec deux images applicatives et le seul port web **8080** publié. Le lancement conserve les volumes de `campusdata-dev` et utilise des volumes distincts pour S3. **La construction et l’exécution des images sur le poste Windows, ainsi que les critères I01–I06 et I22, restent à observer et à documenter.** Les preuves S1/S2 ne valident pas ces nouveaux contrôles.
+
+Suivre le **[guide S3 et ses commandes PowerShell](documents/dockerisation-s3.md)** : démarrage par `py -3.12 .\scripts\docker_local.py up`, état, persistance, panne DB et reprise du flux Kafka. Les procédures numérotées ci-dessous restent celles de l’environnement de développement S1/S2. Kubernetes, cloud et CI ne font pas partie de cette étape.
+
+## État S1/S2 vérifié au 14 décembre 2026
 
 | Vérification | Résultat et provenance |
 |---|---|

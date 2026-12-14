@@ -28,3 +28,5 @@ cloud.env
 proofs/private/
 .coverage
 htmlcov/
+# SHA du téléchargement local, fourni à la construction S3 ; pas un fichier source.
+.source-commit
