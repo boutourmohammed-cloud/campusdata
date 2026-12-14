@@ -2,7 +2,7 @@
 
 **Contexte :** Windows PowerShell 5.1, projet CampusData, PostgreSQL et Kafka dans Docker Desktop, API, worker CSV, consommateur et simulateur Kafka sur le poste, interface servie par le proxy Nginx de développement.
 
-Le [README](../README.md) contient la préparation et les commandes de démarrage depuis un nouveau terminal. Ce document sert à comprendre un résultat inattendu et à choisir la prochaine vérification. Les exemples ci-dessous n'affichent pas le mot de passe ni `DATABASE_URL`. Ils utilisent le même dossier que le README, `Downloads\CampusData_S1_S2_GitHub` ; adapter seulement `Set-Location` si le projet est installé ailleurs.
+Le [README](../README.md) contient la préparation et les commandes de démarrage depuis un nouveau terminal. Ce document sert à comprendre un résultat inattendu et à choisir la prochaine vérification. Les exemples ci-dessous n'affichent pas le mot de passe ni `DATABASE_URL`. Ils utilisent le dossier de la validation Windows des 12 et 14 décembre, `Downloads\CampusData_local\campusdata-main` ; adapter seulement `Set-Location` si le projet est installé ailleurs.
 
 ## 1. Repères
 
@@ -27,7 +27,7 @@ Copier uniquement le bloc de commandes, sans les invites `PS ...>` ni les préfi
 ```powershell
 # POSTE : nouveau PowerShell. Dossier : racine du projet reçu.
 # Aucune variable secrète n'est nécessaire pour ces lectures HTTP.
-Set-Location "$env:USERPROFILE\Downloads\CampusData_S1_S2_GitHub"
+Set-Location "$env:USERPROFILE\Downloads\CampusData_local\campusdata-main"
 
 # Vérifie les services de développement sans les recréer.
 docker compose -f compose.dev.yaml ps
@@ -159,7 +159,7 @@ Les quatre variables de connexion et d'identité du flux sont décrites dans le 
 ```powershell
 # POSTE : nouveau PowerShell, racine du projet. Aucune variable secrète à saisir.
 # Lit l'état, les journaux puis la configuration du topic ; ne modifie aucun offset.
-Set-Location "$env:USERPROFILE\Downloads\CampusData_S1_S2_GitHub"
+Set-Location "$env:USERPROFILE\Downloads\CampusData_local\campusdata-main"
 docker compose -f compose.dev.yaml ps
 docker compose -f compose.dev.yaml logs --tail 80 kafka
 $campusTopic = Read-Host "Topic exact affiche dans le terminal du consommateur"
@@ -183,6 +183,7 @@ Un groupe sans offset peut ne pas apparaître avant sa première lecture. Avec l
 |---|---|
 | Service Kafka absent ou non sain | Lancer `docker compose -f compose.dev.yaml up -d --wait --wait-timeout 180 kafka`, puis lire ses logs si l'attente échoue. Le premier lancement peut télécharger une image. |
 | Connexion refusée sur 9092 | Vérifier le broker et le port libre ; conserver `127.0.0.1:9092` pour les processus Python du poste. |
+| `Consumer group session timed out` ou `Timed out FetchRequest` après une longue pause | Lire d'abord `campus.py status`, les logs récents et le rapport déjà enregistré. Le message indique une interruption des échanges et une tentative de rejoindre le groupe ; il ne prouve pas une perte des mesures. Si le consommateur doit être relancé, conserver son topic, son groupe et son jeu comme indiqué ci-dessous. |
 | `No module named confluent_kafka` | Réinstaller le lock de développement avec le Python du venv et `--require-hashes`, comme au README. |
 | Simulateur terminé, compteurs encore incomplets | Les messages ont été produits, mais pas tous consommés. Lire le terminal `stream`, le topic et le retard du groupe. Actualiser le rapport. |
 | Rapport `succeeded` avec compteurs qui changent | Comportement normal d'un flux continu. Il n'attend pas le worker CSV et n'est pas une relance de fichier. |
@@ -195,6 +196,8 @@ Un groupe sans offset peut ne pas apparaître avant sa première lecture. Avec l
 ### Reprendre un consommateur interrompu
 
 Garder **le même topic, le même groupe et le même nom de jeu** que lors du lancement interrompu, puis relancer `campus.py stream`. Dans le même terminal, les variables sont conservées. Dans une nouvelle fenêtre, recopier explicitement ces trois valeurs affichées lors de la démonstration avant le lancement.
+
+Le [contrôle Windows du 14 décembre](preuves-s2/validation-windows-20261214.md#disponibilité-après-linterruption-signalée) retrouve les services accessibles et les résultats 30/24/3/3 après un long délai signalé par le consommateur. Cette observation ne suffit pas à affirmer que le groupe est de nouveau actif. Contrôler sa position avec la commande ci-dessus et les nouveaux logs si la poursuite du flux est nécessaire. Ne pas relancer le simulateur, créer un nouveau groupe ou remettre les offsets à zéro uniquement pour tenter d'effacer le message d'incident : cela ajoute des envois ou provoque une relecture et change les compteurs.
 
 La livraison est « au moins une fois » : chaque écriture SQL est validée avant l'offset Kafka. Si l'arrêt survient entre ces validations, le message peut être relu. La contrainte unique empêche une deuxième mesure ; les compteurs peuvent comptabiliser cette relecture comme un doublon. Le plafond de 20 détails d'erreur n'empêche pas le compteur total des rejets de continuer à augmenter.
 
@@ -217,6 +220,6 @@ La suppression volontaire d'un jeu via l'application est définitive pour ce jeu
 
 Les procédures Kubernetes, cloud, promotion d'images, sauvegarde/restauration et clôture de ressources concernent les séances suivantes. Elles ne sont pas déclarées exécutées ici. Aucun RPO, RTO, digest, compte cloud ni restauration réussie n'est inventé pour compléter une trame.
 
-La procédure ci-dessus vise Docker Desktop et PowerShell 5.1. Les preuves Linux précisent le broker, PostgreSQL, Python et les scénarios réellement utilisés ; Docker Desktop ne doit pas être déclaré validé si aucune exécution correspondante n'a été fournie.
+La procédure ci-dessus vise Docker Desktop et PowerShell 5.1. Les [preuves Windows des 12 et 14 décembre](preuves-s2/validation-windows-20261214.md) confirment les 126 tests, le parcours CSV dans l'interface, le scénario Kafka 30/24/3/3 et la disponibilité des services locaux. Les essais avancés de coupure volontaire de PostgreSQL, reprise et relecture Kafka ainsi que les 17 groupes de tests navigateur gardent leur provenance Linux. La conteneurisation complète de l'application reste prévue pour une séance ultérieure.
 
 Voir [architecture](architecture.md), [recette](recette.md) et [journal](journal.md) pour les choix et les résultats effectivement établis.
