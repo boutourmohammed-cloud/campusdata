@@ -1,0 +1,9 @@
+# Contexte web/ : transmettre seulement les fichiers nécessaires à l'image S3.
+# Le fichier dev.conf appartient au lancement S1-S2 par bind mount.
+**
+!Dockerfile
+!.dockerignore
+!default.conf
+!index.html
+!app.js
+!styles.css

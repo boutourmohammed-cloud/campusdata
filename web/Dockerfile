@@ -8,7 +8,7 @@ FROM nginxinc/nginx-unprivileged:stable-alpine
 # Configuration Compose/Kubernetes : api est un nom DNS interne.
 COPY default.conf /etc/nginx/conf.d/default.conf
 # Les fichiers sont embarqués, contrairement au bind mount du développement.
-# TODO S2-S3 : compléter cette liste si vous ajoutez des fichiers au frontend.
+# La liste correspond aux trois assets de l'interface livrée ; adapter COPY si elle évolue.
 COPY index.html app.js styles.css /usr/share/nginx/html/
 # Port interne ; la publication est définie dans Compose ou via le Service.
 EXPOSE 8080
