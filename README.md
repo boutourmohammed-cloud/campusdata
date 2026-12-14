@@ -4,24 +4,29 @@ Projet de **Mohammed Boutour** : dépôt de fichiers CSV et réception de mesure
 
 **Périmètre de cette remise : S1 et S2.** L’application comprend une API FastAPI, PostgreSQL, un worker CSV, un simulateur de capteurs, un consommateur Kafka et une interface web en français. Elle suit notamment la [tâche Kafka de la séance 2](https://mtbinds.github.io/AIVANCITY-PROJECT/projet/seances/02-developpement/). Les fichiers de la pile Compose complète, Kubernetes et CI sont conservés comme supports des séances suivantes ; ils ne constituent pas des déploiements réalisés.
 
-## État vérifié
+## État vérifié au 14 décembre 2026
 
 | Vérification | Résultat et provenance |
 |---|---|
-| PostgreSQL et tables | Trois tables et leurs contraintes observées sur le poste Windows le 26 novembre 2026 |
-| Fichier de référence | 63 mesures ; second dépôt : 0 nouvelle mesure, 63 doublons, total inchangé |
-| Qualité | Fichier mixte : 4 acceptées, 7 rejetées, 1 doublon ; mauvais en-tête : échec explicite |
-| Tests métier API/CSV/Kafka | **126 tests réussis**, aucun échec ni test ignoré, sur PostgreSQL 17.12 et Python 3.12.16 ; installation neuve depuis le lock avec vérification des empreintes, en environnement Linux isolé le 11 décembre 2026 |
-| Interface | **17 scénarios navigateur réussis**, aucune exception JavaScript, vues bureau et mobile ; détails et limites dans la [preuve interface](documents/preuves-s2/validation-interface.json) |
-| Kafka réel — F34 | **30 messages = 24 acceptées, 3 rejetées, 3 doublons**, rapport visible dans le navigateur ; Apache Kafka 4.1.0, Java 21 et PostgreSQL 17.12 natifs sous Linux |
-| Reprise du flux | Coupure réelle de PostgreSQL : offset non avancé, message enregistré après redémarrage ; relecture Kafka sans mesure supplémentaire |
-| Analyse statique | Ruff valide le code et les tests ; contrôle syntaxique JavaScript réussi |
+| PostgreSQL et tables | Trois tables et leurs contraintes observées sur le poste Windows le 26 novembre 2026 ; disponibilité des tables confirmée par `/health/ready` le 14 décembre |
+| Fichier CSV de référence | 63 acceptées, puis 0 nouvelle mesure et 63 doublons ; parcours repris dans l’interface Windows le 12 décembre |
+| Qualité | Fichier mixte : 4 acceptées, 7 rejetées, 1 doublon ; mauvais en-tête : échec explicite, preuves Windows du 26 novembre |
+| Tests métier — Windows | **126 tests réussis, 1 avertissement, en 27,98 s**, le 12 décembre ; Ruff réussit, base dédiée `campus_test`. [Sortie originale](documents/preuves-s2/tests-windows-20261212-195147.txt) |
+| Tests métier — Linux | **126 tests réussis**, aucun échec ni test ignoré, sur PostgreSQL 17.12 et Python 3.12.16 ; installation neuve depuis le lock avec vérification des empreintes, le 11 décembre |
+| Interface — Windows | Création du jeu, dépôt CSV et lecture du rapport de doublons observés le 12 décembre ; API `8000` et proxy Nginx `8080` accessibles le 14 décembre. [Bilan Windows](documents/preuves-s2/validation-windows-20261214.md) |
+| Interface — Linux | **17 scénarios navigateur réussis**, aucune exception JavaScript, vues bureau et mobile ; détails dans la [preuve interface](documents/preuves-s2/validation-interface.json) |
+| Kafka réel — Windows, F34 | **30 messages = 24 acceptées, 3 rejetées, 3 doublons**, **24 mesures enregistrées**, 8 par salle ; Apache Kafka 4.1.0 dans Docker Desktop. [Export du 14 décembre](documents/preuves-s2/kafka-windows-20261214-141409.json) |
+| Kafka réel — Linux, F34 | **30/24/3/3**, rapport visible dans le navigateur ; Apache Kafka 4.1.0, Java 21 et PostgreSQL 17.12 natifs, le 11 décembre |
+| Reprise du flux — Linux | Coupure réelle de PostgreSQL : offset non avancé, message enregistré après redémarrage ; relecture Kafka sans mesure supplémentaire |
+| Analyse statique | Ruff réussit sous Windows et Linux ; contrôle syntaxique JavaScript réussi dans la revue Linux |
 
-Les [preuves Windows originales](documents/preuves-s2/) sont conservées. Les vérifications complémentaires Linux et navigateur sont identifiées séparément. Le délai d’attente rencontré sur le poste Windows lors du dernier essai de relance n’est pas présenté comme un succès : le scénario passe dans les tests isolés, sans diagnostic certain de l’incident initial.
+Les preuves originales du poste Windows, datées des **26 novembre, 12 et 14 décembre 2026**, sont conservées dans [preuves-s2](documents/preuves-s2/). Le [bilan Windows](documents/preuves-s2/validation-windows-20261214.md) relie les observations aux fichiers reçus. L’avertissement de la suite Windows est une dépréciation du client de test Starlette/httpx ; aucun test n’a échoué.
 
-La recette Kafka et ses conditions d’exécution sont consignées dans [la preuve du flux](documents/preuves-s2/validation-kafka.json). Les commandes Docker Desktop ci-dessous constituent la procédure Windows ; une validation Linux avec les services réels ne vaut pas exécution sur ce poste Windows.
+Le contrôle du **14 décembre à 14:14:09 +01:00** établit six réponses HTTP 200 sur l’API et le proxy ainsi qu’un broker Kafka accessible. Le rapport Kafka Windows est un export de l’API ; la capture Kafka et les scénarios de coupure SQL/relecture présentés dans la [preuve Linux du flux](documents/preuves-s2/validation-kafka.json) conservent leur environnement d’origine.
 
-**Lecture pour la remise :** [conception et décisions](documents/architecture.md) · [maquettes et états](documents/maquettes-s1.md) · [résultats F01–F34](documents/recette.md) · [capture du flux Kafka](documents/preuves-s2/interface-kafka.png) · [sources et assistance](documents/SOURCES.md).
+Le délai d’attente du **26 novembre** pendant l’essai de relance reste un incident dont le résultat exact n’a pas été reconstitué. Les suites automatisées ultérieures valident les scénarios du code dans leur base de test ; elles ne reconstituent pas cette requête ancienne.
+
+**Lecture pour la remise :** [conception et décisions](documents/architecture.md) · [maquettes et états](documents/maquettes-s1.md) · [résultats F01–F34](documents/recette.md) · [validation Windows](documents/preuves-s2/validation-windows-20261214.md) · [capture du flux Kafka sous Linux](documents/preuves-s2/interface-kafka.png) · [sources et assistance](documents/SOURCES.md).
 
 ## 1. Prérequis et dossier de travail
 
@@ -29,10 +34,10 @@ La recette Kafka et ses conditions d’exécution sont consignées dans [la preu
 - Ports locaux libres : **5432** pour PostgreSQL, **8000** pour l’API, **8080** pour l’interface, **9092** pour Kafka.
 - Le projet extrait ou cloné : `README.md`, `api/`, `web/`, `data/`, `scripts/` et `compose.dev.yaml` doivent être au même niveau.
 
-Les exemples supposent une extraction dans `Downloads\CampusData_S1_S2_GitHub`. Si le dossier s’appelle `campusdata` ou `campusdata-starter`, adaptez uniquement la première commande `Set-Location` de chaque terminal. Les commandes se collent sans le préfixe `PS C:\...>` et sans recopier les réponses JSON affichées.
+Les exemples utilisent le dossier de la recette Windows : `Downloads\CampusData_local\campusdata-main`. Après un clone ou une extraction dans un autre dossier, adaptez la première commande `Set-Location` de chaque terminal pour viser la racine contenant `README.md`, `api/` et `compose.dev.yaml`. Les commandes se collent sans le préfixe `PS C:\...>` et sans recopier les réponses JSON affichées.
 
 ```powershell
-Set-Location "$env:USERPROFILE\Downloads\CampusData_S1_S2_GitHub"
+Set-Location "$env:USERPROFILE\Downloads\CampusData_local\campusdata-main"
 py -3.12 --version
 docker compose version
 ```
@@ -44,7 +49,7 @@ Sur Linux/macOS, les mêmes modules fonctionnent avec `python3.12` et `.venv/bin
 **Reprise de l’installation de Mohammed :** l’ancien dossier `Downloads\campusdata-starter` contient déjà le `.env` associé au volume DB. Après avoir déposé les sources propres sur GitHub, copier ce fichier privé dans le nouveau dossier avant la commande `env` :
 
 ```powershell
-Set-Location "$env:USERPROFILE\Downloads\CampusData_S1_S2_GitHub"
+Set-Location "$env:USERPROFILE\Downloads\CampusData_local\campusdata-main"
 if (-not (Test-Path .\.env)) {
     Copy-Item -LiteralPath "$env:USERPROFILE\Downloads\campusdata-starter\.env" -Destination .\.env -ErrorAction Stop
 }
@@ -56,7 +61,7 @@ Cette commande concerne seulement la reprise de cette installation existante. Po
 **Dossier :** racine du projet. **Variables préalables :** aucune URL à recopier dans le terminal. Le script lit `.env` sans en afficher le contenu.
 
 ```powershell
-Set-Location "$env:USERPROFILE\Downloads\CampusData_S1_S2_GitHub"
+Set-Location "$env:USERPROFILE\Downloads\CampusData_local\campusdata-main"
 py -3.12 -m venv .venv
 & .\.venv\Scripts\python.exe -m pip install --require-hashes -r .\api\requirements-dev.lock
 & .\.venv\Scripts\python.exe .\scripts\campus.py env
@@ -81,7 +86,7 @@ Si une commande affiche une erreur, la corriger avant d’exécuter la suivante.
 Ouvrir une **deuxième fenêtre PowerShell**, dans le dossier du projet. Aucune variable préalable n’est nécessaire : le lanceur relit `.env`. Le worker prend les dépôts en attente dans PostgreSQL, traite les fichiers et enregistre leurs résultats. Le flux Kafka est traité par son propre consommateur, démarré à la section 5.2.
 
 ```powershell
-Set-Location "$env:USERPROFILE\Downloads\CampusData_S1_S2_GitHub"
+Set-Location "$env:USERPROFILE\Downloads\CampusData_local\campusdata-main"
 & .\.venv\Scripts\python.exe .\scripts\campus.py worker
 ```
 
@@ -98,7 +103,7 @@ Ne lancer qu’une de ces deux variantes pour la démonstration. Un code de sort
 **Dossier :** racine du projet. **Préconditions :** terminaux API et worker ouverts, PostgreSQL et Kafka démarrés. Cette fenêtre reste libre après les commandes suivantes. `status` effectue six lectures HTTP et une lecture des métadonnées du broker, sans créer de topic ni modifier les données.
 
 ```powershell
-Set-Location "$env:USERPROFILE\Downloads\CampusData_S1_S2_GitHub"
+Set-Location "$env:USERPROFILE\Downloads\CampusData_local\campusdata-main"
 docker compose -f compose.dev.yaml up -d web
 & .\.venv\Scripts\python.exe .\scripts\campus.py status
 Start-Process "http://127.0.0.1:8080"
@@ -161,7 +166,7 @@ Le fichier de référence contient des données fictives datées du 5 octobre 20
 **Terminal 4 — PowerShell neuf, racine du projet :** il crée explicitement le topic, puis lance le consommateur. Les variables de ce terminal sont transmises au processus Python.
 
 ```powershell
-Set-Location "$env:USERPROFILE\Downloads\CampusData_S1_S2_GitHub"
+Set-Location "$env:USERPROFILE\Downloads\CampusData_local\campusdata-main"
 $campusDemo = [guid]::NewGuid().ToString("N")
 $env:KAFKA_BOOTSTRAP_SERVERS = "127.0.0.1:9092"
 $env:KAFKA_TOPIC = "campus.measurements.$campusDemo"
@@ -181,7 +186,7 @@ Laisser le terminal 4 ouvert. Le consommateur crée ou retrouve son jeu et un ra
 **Terminal 5 — autre PowerShell neuf, racine du projet :** coller uniquement le nom du topic demandé, par exemple `campus.measurements.…`, puis appuyer sur Entrée. Les variables d’un terminal ne passent pas automatiquement dans une autre fenêtre ; le simulateur doit viser exactement le même topic que le consommateur.
 
 ```powershell
-Set-Location "$env:USERPROFILE\Downloads\CampusData_S1_S2_GitHub"
+Set-Location "$env:USERPROFILE\Downloads\CampusData_local\campusdata-main"
 $env:KAFKA_BOOTSTRAP_SERVERS = "127.0.0.1:9092"
 $env:KAFKA_TOPIC = Read-Host "Coller le topic affiche dans le terminal 4"
 & .\.venv\Scripts\python.exe .\scripts\campus.py simulate --count 30 --interval 1
@@ -209,7 +214,7 @@ Les erreurs peuvent apparaître dans un ordre différent selon la lecture des pa
 **Dossier :** racine du dépôt, dans un terminal libre. **Précondition :** PostgreSQL de développement démarré et dépendances de développement installées. L’API, le worker et le consommateur n’ont pas besoin de tourner pour pytest. Les tests de logique Kafka emploient des messages et clients contrôlés ; la recette avec un broker réel est consignée séparément.
 
 ```powershell
-Set-Location "$env:USERPROFILE\Downloads\CampusData_S1_S2_GitHub"
+Set-Location "$env:USERPROFILE\Downloads\CampusData_local\campusdata-main"
 & .\.venv\Scripts\python.exe .\scripts\campus.py test
 ```
 
@@ -224,7 +229,9 @@ Pour un environnement de tests déjà provisionné (ex. laboratoire), définir u
 & .\.venv\Scripts\python.exe -m pytest -q -ra
 ```
 
-La suite couvre contrats HTTP, validation, contraintes SQL, statistiques, transactions, CSV, doublons, limite de 20 détails d’erreur, relance, concurrence entre workers, suppression en cascade et indisponibilité. Les tests Kafka ajoutent les contrats du message, le générateur déterministe et la cohérence du rapport avant validation des offsets. [Résultat réel](documents/preuves-s2/validation-linux.json) · [Sortie pytest](documents/preuves-s2/pytest-linux.txt) · [Recette avec Kafka](documents/preuves-s2/validation-kafka.json).
+La suite couvre contrats HTTP, validation, contraintes SQL, statistiques, transactions, CSV, doublons, limite de 20 détails d’erreur, relance, concurrence entre workers, suppression en cascade et indisponibilité. Les tests Kafka ajoutent les contrats du message, le générateur déterministe et la cohérence du rapport avant validation des offsets.
+
+**Exécutions conservées :** [sortie Windows du 12 décembre](documents/preuves-s2/tests-windows-20261212-195147.txt), **126 réussis, 1 avertissement, 27,98 s**, et [rapport Linux du 11 décembre](documents/preuves-s2/validation-linux.json), également 126 réussis. La [synthèse Windows](documents/preuves-s2/validation-windows-20261214.md) accompagne le journal original. Les recettes avec un broker réel sont séparées : [Windows avec Docker Desktop](documents/preuves-s2/kafka-windows-20261214-141409.json) et [Linux natif](documents/preuves-s2/validation-kafka.json).
 
 L’avertissement Starlette/httpx relevé provient des versions verrouillées fournies ; les tests réussissent. Les locks n’ont pas été modifiés arbitrairement pour supprimer cet avertissement.
 
