@@ -9,6 +9,18 @@ __pycache__
 .pytest_cache
 .ruff_cache
 .env*
+# Exclure aussi d'éventuels secrets et caches rangés sous app/.
+**/.env*
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/*.pyc
+**/*.pem
+**/*.key
+**/*.crt
+**/*.dump
+**/*backup*.sql
+**/*dump*.sql
 tests
 *.pyc
 .git

@@ -2,13 +2,16 @@
 # À PRÉPARER / ADAPTER : Adapter le code copié et fournir APP_VERSION ; ne pas y placer de secret.
 # CONTRÔLE ATTENDU : Inspecter UID, version servie et démarrage de la pile après construction.
 #
-# Étape de préparation : créer les wheels des dépendances verrouillées.
+# Étape de préparation : télécharger les wheels des dépendances verrouillées.
 # Le build se lance avec ./api comme contexte ; les chemins COPY en dépendent.
 FROM python:3.12-slim-bookworm AS builder
 WORKDIR /build
 # Copier le lock avant le code permet de réutiliser le cache si seul app/ change.
 COPY requirements.lock .
-RUN pip wheel --no-cache-dir --wheel-dir /wheels -r requirements.lock
+# Ne pas reconstruire un sdist : son wheel aurait une autre empreinte que le lock.
+# Un paquet sans wheel compatible provoque un échec explicite de la construction.
+RUN pip download --no-cache-dir --require-hashes --only-binary=:all: \
+    --dest /wheels -r requirements.lock
 
 # Image d’exécution distincte : ne recopier que ce qui sert au fonctionnement.
 # Utiliser une base compatible avec les wheels de l’étape builder.
@@ -23,7 +26,8 @@ COPY --from=builder /wheels /wheels
 # Installer depuis les wheels copiées ; --no-index évite un accès au registre pip.
 # Nettoyer le répertoire de travail ; les données du COPY précédent restent
 # dans ses couches. Mesurer la taille finale plutôt que supposer un gain.
-RUN pip install --no-cache-dir --no-index --find-links=/wheels -r requirements.lock \
+RUN pip install --no-cache-dir --no-index --find-links=/wheels \
+    --require-hashes --only-binary=:all: -r requirements.lock \
     && rm -rf /wheels
 COPY --chown=10001:10001 app ./app
 # Argument de build non secret : transmettre le SHA complet du commit livré.
